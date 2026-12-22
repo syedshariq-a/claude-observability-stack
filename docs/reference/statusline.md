@@ -70,4 +70,4 @@ Problems are written to `statusline.log` in the cache directory, which is emptie
 ## Limits
 
 - Plan usage updates only while an interactive Claude Code session redraws its status line. It does not run in `claude -p`, and usage from claude.ai or the desktop app shows up only at the next redraw.
-- Claude Code reports whole percents, so a projection needs some history: the line shows one only when the last 15 minutes show a rise.
+- Claude Code reports whole percents, so a projection needs some history: the line shows one only when the last 15 minutes (4 hours for the weekly window) show a rise. The state file keeps 4 hours of readings per window, only the first and last of each run of equal readings, so it stays small however often the line redraws.

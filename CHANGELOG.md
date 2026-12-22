@@ -16,3 +16,4 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 - End-to-end tests that check the stored totals are exact, and that no identity attribute reaches Prometheus or Loki.
 - `cos statusline`: a status line command for Claude Code that shows plan usage, time to reset and projected exhaustion, sends the usage to the collector as gauges, merges readings from several sessions, and never fails the status line. `--wrap` keeps an existing status line.
 - Plan error budgets: Prometheus recording rules for remaining budget, sustainable rate, burn ratios and projected exhaustion, and alerts for fast and slow burns and for 80 % and 95 % use. Their promtool tests are generated from Go scenarios, so the Go and PromQL calculations are checked against each other.
+- Concept page on plan limits as error budgets, with a worked example checked by a test, and a guide to sending plan alerts to a webhook.

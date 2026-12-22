@@ -41,6 +41,9 @@ services:
     build: alertmanager
     ports: ["127.0.0.1:9093:9093"]
     volumes: ["alertmanager:/alertmanager"]
+    # Lets a webhook receiver reach a service on the host the same way on
+    # Docker Desktop, Colima and Docker Engine (docs/guides/alert-webhooks.md).
+    extra_hosts: ["host.docker.internal:host-gateway"]
     mem_limit: 128m
     restart: unless-stopped
     healthcheck:
