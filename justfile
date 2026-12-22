@@ -33,10 +33,27 @@ vuln:
 build:
     go build -trimpath -o bin/cos ./cmd/cos
 
-# Start the local stack.
+# Check every config file with the tool that ships with each image.
+check-config:
+    {{ compose }} config -q
+    {{ compose }} build
+    {{ compose }} run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+    {{ compose }} run --rm --no-deps collector validate --config=/etc/otelcol-contrib/config.yaml
+    {{ compose }} run --rm --no-deps --entrypoint amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
+    {{ compose }} run --rm --no-deps loki -config.file=/etc/loki/local-config.yaml -verify-config
+
+# Start the local stack, building its images first.
 stack-up:
-    {{ compose }} up -d --wait
+    {{ compose }} up -d --build --wait
 
 # Stop the local stack. Data stays in its volumes.
 stack-down:
     {{ compose }} down
+
+# Run the end-to-end tests against a running stack (`just stack-up` first).
+e2e *args:
+    go test -tags e2e -count=1 {{ args }} ./e2e/...
+
+# Replay the recorded sessions into the running stack.
+demo:
+    go run ./cmd/cos demo

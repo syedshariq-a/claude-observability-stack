@@ -11,3 +11,6 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 - `capture` profile in the compose file that records Claude Code's raw telemetry to files.
 - Scrubbed recordings of Claude Code 2.1.354's telemetry and status line input, a scrubber, and a test that fails if a fixture holds an email address, account ID, session ID or file path.
 - Reference page on what Claude Code sends, and decisions on delta temporality and on dropping identity attributes.
+- Local stack: OpenTelemetry Collector, Prometheus, Loki, Alertmanager and Grafana, on 127.0.0.1 only, with Grafana's admin password generated at first start. `just stack-up` starts it.
+- `cos demo` replays the recorded Claude Code sessions into the stack, moved to the present.
+- End-to-end tests that check the stored totals are exact, and that no identity attribute reaches Prometheus or Loki.
