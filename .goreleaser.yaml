@@ -30,7 +30,8 @@ sboms:
 snapshot:
   version_template: "{{ incpatch .Version }}-snapshot+{{ .ShortCommit }}"
 
-# Release notes come from CHANGELOG.md.
+# Release notes are the version's CHANGELOG.md section, passed with
+# --release-notes; GoReleaser's own changelog is off.
 changelog:
   disable: true
 

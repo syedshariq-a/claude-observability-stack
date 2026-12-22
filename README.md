@@ -59,7 +59,7 @@ The **burn ratio** is how fast you have actually used the window over a recent s
 
 - **Local only.** Everything runs on your machine, every port binds to 127.0.0.1, and Grafana needs a login. `cos` never touches your Claude login and never sits in the path to Anthropic ([ADR 0001](docs/adr/0001-no-proxy.md)).
 - **What is kept.** Claude Code's metrics and events: token counts, estimated cost, durations, tool names and outcomes, lines changed, session IDs. The status line sends only each window's use and reset time.
-- **What is not.** Prompt text, which Claude Code redacts unless `OTEL_LOG_USER_PROMPTS=1`; `cos setup` leaves it off unless you pass `--log-prompts`. Your account's email, account and organization IDs are removed by the collector before anything is stored ([ADR 0004](docs/adr/0004-attributes-dropped.md)).
+- **What is not.** Prompt text, Claude's responses, and tool details such as Bash commands and file paths: Claude Code redacts all three by default, and `cos setup` keeps it that way. `cos setup --log-prompts` records prompt text only. Your account's email, account and organization IDs are removed by the collector before anything is stored ([ADR 0004](docs/adr/0004-attributes-dropped.md)). `cos doctor` says what your settings let through.
 - **How long.** 400 days, in Docker volumes. `cos stack down` keeps them; [the stack reference](docs/reference/stack.md) shows how to delete them.
 
 ## Documentation

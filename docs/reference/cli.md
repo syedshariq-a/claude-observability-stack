@@ -44,7 +44,7 @@ It sets these variables in the file's `env` block, and changes nothing else in i
 
 It sets `statusLine` to run `cos statusline`. If you already have a status line, `cos` runs your command too and shows its output after its own (`--wrap`), and keeps the setting's other fields such as `padding`. Running `cos setup` again changes nothing.
 
-Prompt text stays redacted. `--log-prompts` also sets `OTEL_LOG_USER_PROMPTS=1`, which stores every prompt you write in Loki on your machine.
+Prompt text, response text and tool details stay redacted, as Claude Code sends them by default. `--log-prompts` also sets `OTEL_LOG_USER_PROMPTS=1`, which stores every prompt you write in Loki on your machine. Response text follows that setting unless `OTEL_LOG_ASSISTANT_RESPONSES` is set, so `--log-prompts` sets it to `0` if you have not chosen.
 
 It edits the user settings because Claude Code takes telemetry variables only from there, not from a project's `.claude/settings.json`. Managed settings can still override them; `cos doctor` checks the user settings and the environment it runs in.
 
@@ -54,7 +54,7 @@ Checks each piece between Claude Code and the dashboards, in the order data flow
 
 | Check | Fails or warns when |
 | --- | --- |
-| Telemetry settings | Telemetry is off, the exporters lack `otlp`, the endpoint or protocol is not the stack's, or temporality is not delta. It reads the settings file's `env` and the environment it runs in. |
+| Telemetry settings | Telemetry is off, the exporters lack `otlp`, the endpoint or protocol is not the stack's, or temporality is not delta. It reads the settings file's `env` and the environment it runs in, and names any prompt text, response text or tool details the settings let into events. |
 | Status line setting | The status line does not run `cos statusline`. |
 | Status line runs | The status line has not run yet, or its log shows a problem, such as a collector that was down. |
 | Docker | Docker does not answer. |

@@ -20,7 +20,7 @@ storage:
     out_of_order_time_window: 2h
 ```
 
-Load the recording and alert rules from [`deploy/rules/plan-budget.yml`](../../deploy/rules/plan-budget.yml), with a 15-second evaluation interval or shorter. The alerts need it: a reading counts for 5 minutes and the alerts fire after 2.
+Load the recording and alert rules from [`deploy/rules/plan-budget.yml`](../../deploy/rules/plan-budget.yml). The stack evaluates them every 15 seconds, and their unit tests every minute; a longer interval makes the alerts fire later.
 
 Do not convert the sums to cumulative on the way in. Totals are `sum_over_time` over the stored deltas; `rate()` and `increase()` give wrong answers on them.
 
@@ -40,7 +40,7 @@ Loki 3 takes OTLP at `/otlp`. Leave `allow_structured_metadata` on (the default)
 
 ## Grafana
 
-The dashboards are in [`deploy/dashboards`](../../deploy/dashboards), in Grafana's classic JSON model, so Grafana 10 and later can load them. They refer to their data sources by UID: `prometheus` and `loki`. Either give your data sources those UIDs, or replace the UIDs in the JSON before you import it.
+The dashboards are in [`deploy/dashboards`](../../deploy/dashboards), in Grafana's classic JSON model. They are tested on Grafana 13.4. They refer to their data sources by UID: `prometheus` and `loki`. Either give your data sources those UIDs, or replace the UIDs in the JSON before you import it.
 
 The plan alerts panel queries Prometheus's `ALERTS` series, so it needs the rules loaded in the Prometheus the `prometheus` data source points to.
 
