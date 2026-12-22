@@ -43,6 +43,10 @@ linters:
     rules:
       - path: _test\.go
         linters: [gosec, errcheck]
+      # The dashboards use the classic JSON model on purpose; see internal/dashboards.
+      - path: internal/dashboards/
+        linters: [staticcheck]
+        text: "SA1019: .*dashboard\\.(New)?Dashboard(Builder)? is deprecated"
 
 formatters:
   enable:

@@ -17,26 +17,8 @@ func runDemo(ctx context.Context, args []string, stdout, stderr io.Writer) error
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
-	names, err := demo.Recordings()
-	if err != nil {
-		return err
-	}
 	client := &http.Client{Timeout: 10 * time.Second}
-	now := time.Now()
-	run := now.Format("150405")
-	for i, name := range names {
-		rec, err := demo.Load(name)
-		if err != nil {
-			return err
-		}
-		// Space the sessions out, and give each replay its own session IDs so
-		// running the demo twice adds to the data instead of overwriting it.
-		rec.ShiftTo(now.Add(-time.Duration(len(names)-i) * 2 * time.Minute))
-		rec.RenameSessions(func(s string) string { return "demo-" + run + "-" + name + "-" + s })
-		if err := rec.Send(ctx, client, *endpoint); err != nil {
-			return err
-		}
+	return demo.ReplayAll(ctx, client, *endpoint, time.Now(), func(name string) {
 		fmt.Fprintf(stdout, "sent %s\n", name)
-	}
-	return nil
+	})
 }

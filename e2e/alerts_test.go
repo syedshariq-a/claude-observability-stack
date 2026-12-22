@@ -34,12 +34,20 @@ func TestSprintFiresFastBurnAlert(t *testing.T) {
 	now := time.Now()
 	start := now.Add(-16 * time.Minute)
 	reset := now.Truncate(time.Hour).Add(5 * time.Hour)
+	weekReset := now.Truncate(24 * time.Hour).Add(7 * 24 * time.Hour)
 	used := func(at time.Time) float64 {
 		return math.Floor(30+2*at.Sub(start).Minutes()) / 100
 	}
+	// The weekly window rises a point every 4 minutes, so its panels have data too.
+	weekUsed := func(at time.Time) float64 {
+		return math.Floor(20+at.Sub(start).Minutes()/4) / 100
+	}
 	sendAt := func(at time.Time) {
 		t.Helper()
-		body, err := statusline.Payload([]statusline.Window{{Name: "5h", Used: used(at), ResetsAt: reset}}, at)
+		body, err := statusline.Payload([]statusline.Window{
+			{Name: "5h", Used: used(at), ResetsAt: reset},
+			{Name: "7d", Used: weekUsed(at), ResetsAt: weekReset},
+		}, at)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -74,6 +82,14 @@ func TestSprintFiresFastBurnAlert(t *testing.T) {
 		sendAt(time.Now())
 		return slowBurnInhibited()
 	})
+
+	// While the alert fires, every panel of the plan budget dashboard has data.
+	sendAt(time.Now())
+	for _, p := range panelQueries(t, "plan-budget.json") {
+		if n := p.values(t); n == 0 {
+			t.Errorf("plan budget panel %q, query %s, shows no data: %s", p.Panel, p.RefID, p.Expr)
+		}
+	}
 
 	input := fmt.Sprintf(`{"model":{"display_name":"Opus"},"rate_limits":{"five_hour":{"used_percentage":%g,"resets_at":%d}}}`,
 		math.Round(used(time.Now())*100), reset.Unix())

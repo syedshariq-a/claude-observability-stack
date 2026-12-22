@@ -8,7 +8,7 @@ Five containers, defined in [`deploy/compose/compose.yaml`](../../deploy/compose
 | `prometheus` | `prom/prometheus:v3.17.0` | 9090 | Stores metrics through its OTLP receiver, evaluates recording and alert rules |
 | `loki` | `grafana/loki:3.7.11` | 3100 | Stores Claude Code's events |
 | `alertmanager` | `prom/alertmanager:v0.35.1` | 9093 | Holds firing alerts. No receiver by default |
-| `grafana` | `grafana/grafana:13.4.0` | 3000 | Dashboards, with the three data sources provisioned |
+| `grafana` | `grafana/grafana:13.4.0` | 3000 | The [dashboards](dashboards.md), with the three data sources provisioned |
 
 Every published port binds to 127.0.0.1 only, and a test fails if one does not. Inside the compose network the services listen on all interfaces, so they can reach each other.
 

@@ -206,3 +206,29 @@ func list(v any) []any {
 	l, _ := v.([]any)
 	return l
 }
+
+// ReplayAll sends every recording, spaced two minutes apart and ending at now.
+// Each replay gets its own session IDs, so replaying twice adds to the data
+// instead of overwriting it. sent, if not nil, is called after each recording.
+func ReplayAll(ctx context.Context, client *http.Client, endpoint string, now time.Time, sent func(name string)) error {
+	names, err := Recordings()
+	if err != nil {
+		return err
+	}
+	run := now.Format("150405")
+	for i, name := range names {
+		rec, err := Load(name)
+		if err != nil {
+			return err
+		}
+		rec.ShiftTo(now.Add(-time.Duration(len(names)-i) * 2 * time.Minute))
+		rec.RenameSessions(func(s string) string { return "demo-" + run + "-" + name + "-" + s })
+		if err := rec.Send(ctx, client, endpoint); err != nil {
+			return err
+		}
+		if sent != nil {
+			sent(name)
+		}
+	}
+	return nil
+}

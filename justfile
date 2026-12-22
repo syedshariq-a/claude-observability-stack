@@ -33,14 +33,15 @@ vuln:
 build:
     go build -trimpath -o bin/cos ./cmd/cos
 
-# Regenerate the files built from Go code: the alert rule tests.
+# Regenerate the files built from Go code: the alert rule tests and the dashboards.
 generate:
     go run ./tools/genrules
+    go run ./tools/gendashboards
 
 # Fail if a generated file is out of date with the code it comes from.
 check-generated: generate
-    @git diff --exit-code --stat -- deploy/rules/tests
-    @test -z "$(git ls-files --others --exclude-standard -- deploy/rules/tests)" || { echo "untracked generated files:"; git ls-files --others --exclude-standard -- deploy/rules/tests; exit 1; }
+    @git diff --exit-code --stat -- deploy/rules/tests deploy/dashboards
+    @test -z "$(git ls-files --others --exclude-standard -- deploy/rules/tests deploy/dashboards)" || { echo "untracked generated files:"; git ls-files --others --exclude-standard -- deploy/rules/tests deploy/dashboards; exit 1; }
 
 # Check the recording and alert rules, and run their unit tests with promtool.
 test-rules:
