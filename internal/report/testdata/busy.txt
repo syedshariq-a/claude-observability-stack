@@ -1,0 +1,20 @@
+Claude Code usage at Tue 22 Dec 2026 15:04
+
+Today (since 00:00)
+  Tokens              1.23M   input 1.5k, output 47.7k, cache read 1.10M, cache write 80.2k
+  Cache hits          93%     of input tokens
+  Cost                $12.34  at API prices
+    claude-opus-5-5   1.23M   $11.90
+    claude-haiku-5-5  2.4k    $0.44
+
+This week (since Mon 21 Dec)
+  Tokens              8.01M   input 6.1k, output 216.3k, cache read 7.40M, cache write 390.0k
+  Cache hits          95%     of input tokens
+  Cost                $82.55  at API prices
+    claude-opus-5-5   8.01M   $81.25
+    claude-haiku-5-5  7.2k    $1.30
+
+Plan
+  5-hour  42% used  resets in 2h10m  burn 3.60 short, 1.25 long, runs out in 36m (15:40)
+  Weekly  20% used  resets in 4d3h   burn 0.90 short, lasts until the reset
+  Firing: PlanBudgetFastBurn (5h)

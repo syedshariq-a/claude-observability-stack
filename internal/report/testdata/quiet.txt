@@ -1,0 +1,10 @@
+Claude Code usage at Tue 22 Dec 2026 15:04
+
+Today (since 00:00)
+  No usage.
+
+This week (since Mon 21 Dec)
+  No usage.
+
+Plan
+  No plan reading in the last 5 minutes. Readings come from `cos statusline`, on Pro, Max and Ultra plans.

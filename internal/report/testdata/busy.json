@@ -1,0 +1,101 @@
+{
+  "at": "2026-12-22T15:04:05+04:00",
+  "periods": [
+    {
+      "name": "today",
+      "since": "2026-12-22T00:00:00+04:00",
+      "tokens": {
+        "input": 1500,
+        "output": 47700,
+        "cache_read": 1100000,
+        "cache_creation": 80200
+      },
+      "cache_hit_ratio": 0.9308623170009309,
+      "cost_usd": 12.34,
+      "models": [
+        {
+          "model": "claude-opus-5-5",
+          "tokens": {
+            "input": 1200,
+            "output": 45600,
+            "cache_read": 1100000,
+            "cache_creation": 80200
+          },
+          "cost_usd": 11.9
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "tokens": {
+            "input": 300,
+            "output": 2100,
+            "cache_read": 0,
+            "cache_creation": 0
+          },
+          "cost_usd": 0.44
+        }
+      ]
+    },
+    {
+      "name": "this week",
+      "since": "2026-12-21T00:00:00+04:00",
+      "tokens": {
+        "input": 6100,
+        "output": 216300,
+        "cache_read": 7400000,
+        "cache_creation": 390000
+      },
+      "cache_hit_ratio": 0.9491925449904439,
+      "cost_usd": 82.55,
+      "models": [
+        {
+          "model": "claude-opus-5-5",
+          "tokens": {
+            "input": 5200,
+            "output": 210000,
+            "cache_read": 7400000,
+            "cache_creation": 390000
+          },
+          "cost_usd": 81.25
+        },
+        {
+          "model": "claude-haiku-5-5",
+          "tokens": {
+            "input": 900,
+            "output": 6300,
+            "cache_read": 0,
+            "cache_creation": 0
+          },
+          "cost_usd": 1.3
+        }
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "window": "5h",
+      "used_ratio": 0.42,
+      "resets_at": "2026-12-22T13:14:05Z",
+      "reading_age_seconds": 12,
+      "burn_ratio_short": 3.6,
+      "burn_ratio_long": 1.25,
+      "all_used": false,
+      "runs_out_at": "2026-12-22T11:40:05Z"
+    },
+    {
+      "window": "7d",
+      "used_ratio": 0.2,
+      "resets_at": "2026-12-26T14:04:05Z",
+      "reading_age_seconds": 12,
+      "burn_ratio_short": 0.9,
+      "burn_ratio_long": null,
+      "all_used": false,
+      "runs_out_at": null
+    }
+  ],
+  "firing_alerts": [
+    {
+      "alertname": "PlanBudgetFastBurn",
+      "window": "5h"
+    }
+  ]
+}

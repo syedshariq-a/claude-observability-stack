@@ -1,0 +1,20 @@
+Claude Code usage at Mon 21 Dec 2026 09:30
+
+Today (since 00:00)
+  Tokens             1.4k   input 500, output 900, cache read 0, cache write 0
+  Cache hits         0%     of input tokens
+  Cost               $0.13  at API prices
+    claude-opus-5-5  1.4k   $0.12
+    (no model)       0      $0.01
+
+This week (since 00:00)
+  Tokens             1.4k   input 500, output 900, cache read 0, cache write 0
+  Cache hits         0%     of input tokens
+  Cost               $0.13  at API prices
+    claude-opus-5-5  1.4k   $0.12
+    (no model)       0      $0.01
+
+Plan
+  5-hour  100% used  resets in 40m  all used
+  Weekly  61% used   has reset      pace not known yet
+  Firing: PlanBudgetFastBurn (5h), PlanBudgetUsed95 (5h)

@@ -17,9 +17,9 @@ const (
 	editDecisions = "claude_code_code_edit_tool_decision_total"
 )
 
-// firingPlanAlerts lists the firing plan alerts, less those Alertmanager's
+// FiringPlanAlerts lists the firing plan alerts, less those Alertmanager's
 // inhibit rules hide (deploy/compose/alertmanager/alertmanager.yml).
-const firingPlanAlerts = `ALERTS{component="plan-budget", alertstate="firing"}
+const FiringPlanAlerts = `ALERTS{component="plan-budget", alertstate="firing"}
 unless on (alertname, window) label_replace(ALERTS{alertname="PlanBudgetFastBurn", alertstate="firing"}, "alertname", "PlanBudgetSlowBurn", "", "")
 unless on (alertname, window) label_replace(ALERTS{alertname="PlanBudgetUsed95", alertstate="firing"}, "alertname", "PlanBudgetUsed80", "", "")`
 
@@ -62,7 +62,7 @@ func planBudget() *dashboard.DashboardBuilder {
 		WithRow(dashboard.NewRowBuilder("Alerts")).
 		WithPanel(tablePanel("Firing plan alerts",
 			"Plan alerts firing now, as Alertmanager shows them: a slow burn is hidden while a fast one fires, and 80 % while 95 % fires.", 16, 6).
-			WithTarget(promNow(firingPlanAlerts, "").Format(prometheus.PromQueryFormatTable)).
+			WithTarget(promNow(FiringPlanAlerts, "").Format(prometheus.PromQueryFormatTable)).
 			Transformations(columns("alertname", "Alert", "window", "Window", "severity", "Severity")).
 			NoValue("No plan alerts firing")).
 		WithPanel(note("The burn ratio is the recent pace over the pace that lasts exactly until the reset. "+

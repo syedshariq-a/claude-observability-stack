@@ -7,6 +7,7 @@
 | [`cos stack`](#cos-stack) | Starts, stops or shows the stack in Docker |
 | [`cos setup`](#cos-setup) | Points Claude Code's telemetry at the stack and makes `cos` its status line |
 | [`cos doctor`](#cos-doctor) | Checks the setup, the stack and the data, and says how to fix problems |
+| [`cos report`](#cos-report) | Summarizes today's and this week's usage and the plan windows |
 | [`cos statusline`](statusline.md) | The status line command Claude Code runs |
 | `cos demo` | Sends demonstration telemetry to the stack |
 | `cos version` | Prints the version |
@@ -61,3 +62,33 @@ Checks each piece between Claude Code and the dashboards, in the order data flow
 | Claude Code telemetry | Prometheus has no Claude Code metrics from the last 24 hours. |
 | Plan readings | Prometheus has no plan reading from the last 5 minutes. |
 | Clock | Prometheus's clock is more than 30 seconds (warning) or 2 minutes (failure) away from this machine's. A Docker VM's clock can drift, and plan alerts ignore readings more than 5 minutes old. |
+
+## cos report
+
+Summarizes what Prometheus holds, in the terminal or, with `--json`, for scripts:
+
+```
+Claude Code usage at Tue 22 Dec 2026 15:04
+
+Today (since 00:00)
+  Tokens              1.23M   input 1.5k, output 47.7k, cache read 1.10M, cache write 80.2k
+  Cache hits          93%     of input tokens
+  Cost                $12.34  at API prices
+    claude-opus-5-5   1.23M   $11.90
+    claude-haiku-5-5  2.4k    $0.44
+
+This week (since Mon 21 Dec)
+  ...
+
+Plan
+  5-hour  42% used  resets in 2h10m  burn 3.60 short, 1.25 long, runs out in 36m (15:40)
+  Weekly  20% used  resets in 4d3h   burn 0.90 short, lasts until the reset
+  Firing: PlanBudgetFastBurn (5h)
+```
+
+- **Today** starts at midnight and **this week** on Monday at midnight, in your time zone.
+- **Cache hits** is the share of input tokens read from the cache: cache reads over input, cache reads and cache writes together.
+- **Cost** is Claude Code's estimate of what the tokens would cost at API prices. On a plan you do not pay it; it shows what the plan is worth.
+- **Plan** comes from the same recording rules as the alerts and the plan dashboard ([concept](../concepts/plan-error-budget.md)): use, time to reset, the short and long burn ratios, and when the window runs out at the recent pace if that is before the reset. It lists the firing plan alerts, less those Alertmanager hides.
+
+The output is checked by golden tests in `internal/report/testdata`.
