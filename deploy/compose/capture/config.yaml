@@ -1,0 +1,26 @@
+# Writes everything Claude Code sends to files, unchanged, so it can be inspected
+# and turned into scrubbed fixtures. Used only with `--profile capture`.
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: 0.0.0.0:4317}
+      http: {endpoint: 0.0.0.0:4318}
+
+exporters:
+  file/metrics:
+    path: /capture/metrics.jsonl
+    flush_interval: 1s
+  file/logs:
+    path: /capture/logs.jsonl
+    flush_interval: 1s
+  file/traces:
+    path: /capture/traces.jsonl
+    flush_interval: 1s
+
+service:
+  telemetry:
+    logs: {level: info}
+  pipelines:
+    metrics: {receivers: [otlp], exporters: [file/metrics]}
+    logs: {receivers: [otlp], exporters: [file/logs]}
+    traces: {receivers: [otlp], exporters: [file/traces]}

@@ -1,0 +1,14 @@
+name: claude-observability-stack
+
+# Configuration is copied into small images rather than bind-mounted, so the stack
+# also works when Docker runs in a VM that does not share the host's folders.
+services:
+  # `docker compose --profile capture up capture` records raw telemetry to files.
+  capture:
+    profiles: [capture]
+    build: capture
+    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+    volumes: ["capture:/capture"]
+
+volumes:
+  capture:
