@@ -64,5 +64,5 @@ sum by (type) (sum_over_time(claude_code_token_usage_tokens_total[$__range]))
 Events are in Loki, with their attributes as structured metadata:
 
 ```logql
-sum by (tool_name) (count_over_time({service_name="claude-code"} | event_name="tool_result" [$__range]))
+sum by (tool_name) (count_over_time({service_name=~"claude-code|claude-code-desktop"} | event_name="tool_result" [$__range]))
 ```

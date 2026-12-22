@@ -46,7 +46,7 @@ It sets `statusLine` to run `cos statusline`. If you already have a status line,
 
 Prompt text, response text and tool details stay redacted, as Claude Code sends them by default. `--log-prompts` also sets `OTEL_LOG_USER_PROMPTS=1`, which stores every prompt you write in Loki on your machine. Response text follows that setting unless `OTEL_LOG_ASSISTANT_RESPONSES` is set, so `--log-prompts` sets it to `0` if you have not chosen.
 
-It edits the user settings because Claude Code takes telemetry variables only from there, not from a project's `.claude/settings.json`. Managed settings can still override them; `cos doctor` checks the user settings and the environment it runs in.
+It edits the user settings because Claude Code takes telemetry variables only from there, not from a project's `.claude/settings.json`. The Claude desktop app's Code sessions read the same file, so they send telemetry too, as `claude-code-desktop`. They have no status line, so plan readings come only from sessions in a terminal. Managed settings can still override them; `cos doctor` checks the user settings and the environment it runs in.
 
 ## cos doctor
 

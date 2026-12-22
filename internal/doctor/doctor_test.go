@@ -80,8 +80,8 @@ func config(t *testing.T) Config {
 	cache := filepath.Join(dir, "cache")
 	write(t, filepath.Join(cache, "state.json"), "{}")
 	p := fakeProm(t, map[string]string{
-		`count(count_over_time({job="claude-code"}[24h]))`:  "42",
-		`time() - max(cos_plan_observed_timestamp_seconds)`: "20",
+		`count(count_over_time({job=~"claude-code|claude-code-desktop"}[24h]))`: "42",
+		`time() - max(cos_plan_observed_timestamp_seconds)`:                     "20",
 	}, 0)
 	return Config{
 		SettingsPath:  settings,

@@ -306,7 +306,7 @@ func service(ctx context.Context, c Config, name, url string) Check {
 func dataChecks(ctx context.Context, c Config) []Check {
 	pc := prom.Client{URL: c.PrometheusURL, HTTP: c.HTTP}
 	tel := Check{Name: "Claude Code telemetry", Status: OK}
-	v, err := pc.Query(ctx, `count(count_over_time({job="claude-code"}[24h]))`, time.Time{})
+	v, err := pc.Query(ctx, `count(count_over_time({job=~"claude-code|claude-code-desktop"}[24h]))`, time.Time{})
 	switch {
 	case err != nil:
 		tel.Status, tel.Detail = Warn, "cannot ask Prometheus: "+shortErr(err)

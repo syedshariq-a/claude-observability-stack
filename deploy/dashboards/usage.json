@@ -250,7 +250,7 @@
       "id": 5,
       "targets": [
         {
-          "expr": "sum(count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"api_request\" [$__range]))",
           "refId": "A",
           "queryType": "instant",
           "datasource": {
@@ -413,7 +413,7 @@
       "id": 8,
       "targets": [
         {
-          "expr": "quantile_over_time(0.5, {service_name=\"claude-code\"} | event_name=\"api_request\" | unwrap duration_ms | __error__=\"\" [$__interval]) by (model)",
+          "expr": "quantile_over_time(0.5, {service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"api_request\" | unwrap duration_ms | __error__=\"\" [$__interval]) by (model)",
           "legendFormat": "p50 {{model}}",
           "refId": "A",
           "queryType": "range",
@@ -423,7 +423,7 @@
           }
         },
         {
-          "expr": "quantile_over_time(0.95, {service_name=\"claude-code\"} | event_name=\"api_request\" | unwrap duration_ms | __error__=\"\" [$__interval]) by (model)",
+          "expr": "quantile_over_time(0.95, {service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"api_request\" | unwrap duration_ms | __error__=\"\" [$__interval]) by (model)",
           "legendFormat": "p95 {{model}}",
           "refId": "B",
           "queryType": "range",
@@ -473,7 +473,7 @@
       "id": 9,
       "targets": [
         {
-          "expr": "quantile_over_time(0.95, {service_name=\"claude-code\"} | event_name=\"api_request\" | unwrap ttft_ms | __error__=\"\" [$__interval]) by (model)",
+          "expr": "quantile_over_time(0.95, {service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"api_request\" | unwrap ttft_ms | __error__=\"\" [$__interval]) by (model)",
           "legendFormat": "p95 {{model}}",
           "refId": "A",
           "queryType": "range",

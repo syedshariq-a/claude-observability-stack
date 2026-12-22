@@ -38,8 +38,9 @@ var (
 // minute or so, so shorter buckets would mostly be empty.
 const Bucket = "1m"
 
-// LokiSelector selects Claude Code's events in Loki.
-const LokiSelector = `{service_name="claude-code"}`
+// LokiSelector selects Claude Code's events in Loki: from the terminal
+// (claude-code) and from the Claude desktop app (claude-code-desktop).
+const LokiSelector = `{service_name=~"claude-code|claude-code-desktop"}`
 
 // Dashboard is one generated dashboard and the file it is written to.
 type Dashboard struct {

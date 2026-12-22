@@ -22,7 +22,7 @@ cos statusline ─OTLP─▶    │                    │
 ```
 
 - **Metrics** go to Prometheus's OTLP receiver with native delta ingestion ([ADR 0003](../adr/0003-keep-delta-temporality.md), [ADR 0005](../adr/0005-prometheus-otlp-receiver.md)). Count totals with `sum_over_time`, never `rate()` or `increase()`.
-- **Events** go to Loki's OTLP endpoint. `service.name` becomes the index label `service_name`. Event attributes such as `event_name`, `session_id`, `model` and `tool_name` become structured metadata, so filter on them after the stream selector: `{service_name="claude-code"} | event_name="api_request"`.
+- **Events** go to Loki's OTLP endpoint. `service.name` becomes the index label `service_name`. Event attributes such as `event_name`, `session_id`, `model` and `tool_name` become structured metadata, so filter on them after the stream selector: `{service_name=~"claude-code|claude-code-desktop"} | event_name="api_request"`. Sessions in the Claude desktop app report `claude-code-desktop`.
 - **Identity attributes** (`user.*`, `organization.*`) are removed by the collector before either store sees them ([ADR 0004](../adr/0004-attributes-dropped.md)).
 
 ## Retention

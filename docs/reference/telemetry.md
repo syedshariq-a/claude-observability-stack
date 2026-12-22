@@ -63,7 +63,7 @@ Claude Code exports **delta** sums by default (`aggregationTemporality: 1`): eac
 
 ## 4. Resource attributes, `job` and `instance`
 
-The resource carries only `service.name` (`claude-code`), `service.version`, `os.type`, `os.version` and `host.arch`. There is **no `service.instance.id`**, so Prometheus sets `job="claude-code"` and no `instance` label, and two Claude Code processes are told apart only by `session.id` on each data point. Claude Code's documentation says sessions in the Claude desktop app report `service.name` `claude-code-desktop`, so queries never filter on `job`.
+The resource carries only `service.name` (`claude-code`), `service.version`, `os.type`, `os.version` and `host.arch`. There is **no `service.instance.id`**, so Prometheus sets `job="claude-code"` and no `instance` label, and two Claude Code processes are told apart only by `session.id` on each data point. Sessions in the Claude desktop app report `service.name` `claude-code-desktop`, with the desktop app's version as `service.version` and `terminal.type` `non-interactive`, so metric queries never filter on `job` and event queries select both service names.
 
 The identity attributes listed above are on every data point and log record, not on the resource. [ADR 0004](../adr/0004-attributes-dropped.md) says what the collector removes.
 

@@ -79,7 +79,7 @@
       "id": 2,
       "targets": [
         {
-          "expr": "sum(count_over_time({service_name=\"claude-code\"} | event_name=\"user_prompt\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"user_prompt\" [$__range]))",
           "refId": "A",
           "queryType": "instant",
           "datasource": {
@@ -191,7 +191,7 @@
       "id": 4,
       "targets": [
         {
-          "expr": "sum(count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"tool_result\" [$__range]))",
           "refId": "A",
           "queryType": "instant",
           "datasource": {
@@ -246,7 +246,7 @@
       "id": 5,
       "targets": [
         {
-          "expr": "sum(count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | success=\"true\" [$__range])) / sum(count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"tool_result\" | success=\"true\" [$__range])) / sum(count_over_time({service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"tool_result\" [$__range]))",
           "refId": "A",
           "queryType": "instant",
           "datasource": {
@@ -416,7 +416,7 @@
       "id": 8,
       "targets": [
         {
-          "expr": "sum(count_over_time({service_name=\"claude-code\"} | event_name=\"user_prompt\" [$__interval]))",
+          "expr": "sum(count_over_time({service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"user_prompt\" [$__interval]))",
           "legendFormat": "prompts",
           "refId": "A",
           "queryType": "range",
@@ -469,7 +469,7 @@
       "id": 9,
       "targets": [
         {
-          "expr": "sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" [$__interval]))",
+          "expr": "sum by (tool_name) (count_over_time({service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"tool_result\" [$__interval]))",
           "legendFormat": "{{tool_name}}",
           "refId": "A",
           "queryType": "range",
@@ -522,7 +522,7 @@
       "id": 10,
       "targets": [
         {
-          "expr": "quantile_over_time(0.95, {service_name=\"claude-code\"} | event_name=\"tool_result\" | unwrap duration_ms | __error__=\"\" [$__interval]) by (tool_name)",
+          "expr": "quantile_over_time(0.95, {service_name=~\"claude-code|claude-code-desktop\"} | event_name=\"tool_result\" | unwrap duration_ms | __error__=\"\" [$__interval]) by (tool_name)",
           "legendFormat": "{{tool_name}}",
           "refId": "A",
           "queryType": "range",

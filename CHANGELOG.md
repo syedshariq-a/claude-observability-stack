@@ -28,6 +28,7 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 - `cos demo` sends made-up telemetry by default: sessions, API requests, tools, edits, commits and plan readings over the last two hours, repeatable by seed, with `--live` to keep sending. `--replay` sends the recorded sessions as before.
 - `cos stack up|down|status|password`: runs the stack with only Docker installed, from the compose files, rules and dashboards the binary carries.
 - Loki has a healthcheck, so starting the stack waits until Loki is ready.
+- Dashboards and `cos doctor` count sessions from the Claude desktop app, which report as `claude-code-desktop`.
 - `cos doctor`: checks the settings, the status line, Docker and its credential helper, each service, whether telemetry and plan readings arrive, and clock skew between this machine and Prometheus, with a fix for each problem.
 
 [Unreleased]: https://github.com/syedshariq-a/claude-observability-stack/compare/v0.1.0...HEAD
