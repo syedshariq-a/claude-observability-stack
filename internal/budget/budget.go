@@ -19,6 +19,10 @@ import (
 	"time"
 )
 
+// Staleness is how old the latest reading may be before it no longer counts,
+// the same five minutes Prometheus uses for an instant query.
+const Staleness = 5 * time.Minute
+
 // Sample is one reading of a plan window.
 type Sample struct {
 	At       time.Time
@@ -47,15 +51,17 @@ func SustainableRate(used float64, resetsAt, now time.Time) (perHour float64, ok
 }
 
 // ObservedRate is the rise in use over the lookback ending at now, in fraction
-// per hour, measured as (latest - lowest) / lookback. ok is false when there is
-// no sample in the lookback, or when the reset time changed within it.
+// per hour, measured as (latest - lowest) / lookback. Like a Prometheus range,
+// the lookback includes now and excludes its start. ok is false when the latest
+// reading is Staleness old or more, or when the reset time changed within the
+// lookback.
 func ObservedRate(samples []Sample, now time.Time, lookback time.Duration) (perHour float64, ok bool) {
 	var latest *Sample
 	lowest := 2.0
 	var reset time.Time
 	for i := range samples {
 		s := &samples[i]
-		if s.At.After(now) || now.Sub(s.At) > lookback {
+		if s.At.After(now) || now.Sub(s.At) >= lookback {
 			continue
 		}
 		if reset.IsZero() {
@@ -68,7 +74,7 @@ func ObservedRate(samples []Sample, now time.Time, lookback time.Duration) (perH
 		}
 		lowest = min(lowest, s.Used)
 	}
-	if latest == nil || lookback <= 0 {
+	if latest == nil || lookback <= 0 || now.Sub(latest.At) >= Staleness {
 		return 0, false
 	}
 	return (latest.Used - lowest) / lookback.Hours(), true
@@ -77,7 +83,7 @@ func ObservedRate(samples []Sample, now time.Time, lookback time.Duration) (perH
 // BurnRatio is the observed rate over the sustainable rate. ok is false when
 // either is unknown. A window with nothing left burns at +Inf if still in use.
 func BurnRatio(samples []Sample, now time.Time, lookback time.Duration) (ratio float64, ok bool) {
-	latest, found := Latest(samples)
+	latest, found := LatestAt(samples, now)
 	if !found {
 		return 0, false
 	}
@@ -101,7 +107,7 @@ func BurnRatio(samples []Sample, now time.Time, lookback time.Duration) (ratio f
 // Exhaustion is when the budget runs out at the observed rate. ok is false when
 // the rate is unknown or zero, or when that time is not before the reset.
 func Exhaustion(samples []Sample, now time.Time, lookback time.Duration) (at time.Time, ok bool) {
-	latest, found := Latest(samples)
+	latest, found := LatestAt(samples, now)
 	if !found {
 		return time.Time{}, false
 	}
@@ -122,6 +128,18 @@ func Latest(samples []Sample) (Sample, bool) {
 	found := false
 	for _, s := range samples {
 		if !found || s.At.After(out.At) {
+			out, found = s, true
+		}
+	}
+	return out, found
+}
+
+// LatestAt returns the most recent sample taken no later than now.
+func LatestAt(samples []Sample, now time.Time) (Sample, bool) {
+	var out Sample
+	found := false
+	for _, s := range samples {
+		if !s.At.After(now) && (!found || s.At.After(out.At)) {
 			out, found = s, true
 		}
 	}

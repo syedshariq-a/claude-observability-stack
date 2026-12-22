@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -325,6 +326,26 @@ func TestMerge(t *testing.T) {
 	}
 }
 
+func TestHistoryKeepsTheEndsOfEachRun(t *testing.T) {
+	st := LoadState(filepath.Join(t.TempDir(), "s"))
+	reset := time.Unix(1797950400, 0)
+	start := reset.Add(-4 * time.Hour)
+	used := []float64{0.10, 0.10, 0.10, 0.10, 0.11, 0.11, 0.11, 0.12}
+	for i, u := range used {
+		st.Merge(Window{Name: "5h", Used: u, ResetsAt: reset}, start.Add(time.Duration(i)*time.Minute))
+	}
+	got := make([]float64, 0, len(st.Windows["5h"]))
+	for _, s := range st.Windows["5h"] {
+		got = append(got, s.Used)
+	}
+	if want := []float64{0.10, 0.10, 0.11, 0.11, 0.12}; !slices.Equal(got, want) {
+		t.Errorf("history = %v, want %v", got, want)
+	}
+	if h := st.Windows["5h"]; !h[1].At.Equal(start.Add(3 * time.Minute)) {
+		t.Errorf("the last reading of a run must be kept, got %v", h[1].At)
+	}
+}
+
 func TestConcurrentRunsKeepTheStateFileValid(t *testing.T) {
 	c := newCollector(t)
 	cfg := testConfig(t, c.srv.URL)
@@ -371,14 +392,14 @@ func TestAlertMarker(t *testing.T) {
 			if !strings.Contains(r.URL.RawQuery, "plan-budget") {
 				t.Errorf("alert query does not filter on component: %s", r.URL.RawQuery)
 			}
-			_, _ = w.Write([]byte(`[{"labels":{"alertname":"PlanFastBurn","window":"5h"}},
-				{"labels":{"alertname":"PlanFastBurn","window":"7d"}}]`))
+			_, _ = w.Write([]byte(`[{"labels":{"alertname":"PlanBudgetFastBurn","window":"5h"}},
+				{"labels":{"alertname":"PlanBudgetFastBurn","window":"7d"}}]`))
 		}
 	}))
 	defer srv.Close()
 	cfg := testConfig(t, srv.URL)
 	out := runOnce(t, cfg, read(t, recorded+"after-response.json"))
-	if !strings.HasPrefix(out, "⚠ PlanFastBurn | Haiku 5.5") {
+	if !strings.HasPrefix(out, "⚠ PlanBudgetFastBurn | Haiku 5.5") {
 		t.Errorf("line = %q", out)
 	}
 	// With no plan data there is nothing to alert about on this line.
@@ -392,7 +413,7 @@ func TestRenderShowsExhaustion(t *testing.T) {
 	now := reset.Add(-2 * time.Hour)
 	st := LoadState(filepath.Join(t.TempDir(), "s"))
 	st.Windows["5h"] = []budget.Sample{
-		{At: now.Add(-15 * time.Minute), Used: 0.40, ResetsAt: reset},
+		{At: now.Add(-14 * time.Minute), Used: 0.40, ResetsAt: reset},
 		{At: now, Used: 0.50, ResetsAt: reset},
 	}
 	line := Render(Input{Model: "Opus 5.6"}, []Window{{Name: "5h", Used: 0.5, ResetsAt: reset}}, st, now)

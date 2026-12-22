@@ -16,8 +16,8 @@ import (
 const resetTolerance = time.Minute
 
 // historyKeep is how much history the state file keeps per window, enough for
-// the status line's projection.
-const historyKeep = 2 * time.Hour
+// the longest projection lookback (4 hours, for the weekly window).
+const historyKeep = 4*time.Hour + 5*time.Minute
 
 // State is what cos keeps between status line runs, in one small JSON file
 // shared by every Claude Code session on the machine.
@@ -92,6 +92,12 @@ func (st State) Merge(w Window, now time.Time) Window {
 		w.Used = max(w.Used, latest.Used)
 	}
 	hist = append(hist, budget.Sample{At: now, Used: w.Used, ResetsAt: w.ResetsAt})
+	// Of a run of equal readings keep only the first and the last: the lowest
+	// value in any lookback stays the same, and the file stays small however
+	// often the status line redraws.
+	if n := len(hist); n >= 3 && sameReading(hist[n-3], hist[n-2]) && sameReading(hist[n-2], hist[n-1]) {
+		hist = append(hist[:n-2], hist[n-1])
+	}
 	kept := hist[:0]
 	for _, s := range hist {
 		if now.Sub(s.At) <= historyKeep {
@@ -100,4 +106,8 @@ func (st State) Merge(w Window, now time.Time) Window {
 	}
 	st.Windows[w.Name] = kept
 	return w
+}
+
+func sameReading(a, b budget.Sample) bool {
+	return a.Used == b.Used && a.ResetsAt.Equal(b.ResetsAt)
 }

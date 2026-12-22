@@ -48,7 +48,7 @@ func TestObservedRate(t *testing.T) {
 func TestBurnRatioAndExhaustion(t *testing.T) {
 	reset := at(120)
 	// 10 points in 15 minutes is 40 %/h; sustainable is 50 % over 2 h = 25 %/h.
-	s := []Sample{{at(-15), 0.40, reset}, {at(0), 0.50, reset}}
+	s := []Sample{{at(-14), 0.40, reset}, {at(0), 0.50, reset}}
 	ratio, ok := BurnRatio(s, at(0), 15*time.Minute)
 	if !ok || math.Abs(ratio-1.6) > 1e-9 {
 		t.Errorf("ratio %v %v", ratio, ok)
@@ -59,11 +59,11 @@ func TestBurnRatioAndExhaustion(t *testing.T) {
 		t.Errorf("exhaustion %v %v", ex, ok)
 	}
 
-	slow := []Sample{{at(-15), 0.45, reset}, {at(0), 0.46, reset}}
+	slow := []Sample{{at(-14), 0.45, reset}, {at(0), 0.46, reset}}
 	if _, ok := Exhaustion(slow, at(0), 15*time.Minute); ok {
 		t.Error("no exhaustion when the budget lasts past the reset")
 	}
-	full := []Sample{{at(-15), 0.99, reset}, {at(0), 1.0, reset}}
+	full := []Sample{{at(-14), 0.99, reset}, {at(0), 1.0, reset}}
 	if r, ok := BurnRatio(full, at(0), 15*time.Minute); !ok || !math.IsInf(r, 1) {
 		t.Errorf("an exhausted window still in use burns at +Inf, got %v", r)
 	}

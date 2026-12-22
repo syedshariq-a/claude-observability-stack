@@ -9,11 +9,6 @@ import (
 	"github.com/syedshariq-a/claude-observability-stack/internal/budget"
 )
 
-// projectionLookback is the history the status line uses to project when a
-// window runs out. Use is reported in whole percents, so shorter lookbacks
-// would mostly see no change at all.
-const projectionLookback = 15 * time.Minute
-
 // alertStale is how old the cached alert state may be before it is not shown.
 const alertStale = 5 * time.Minute
 
@@ -34,7 +29,7 @@ func Render(in Input, merged []Window, st State, now time.Time) string {
 	for _, w := range merged {
 		s := fmt.Sprintf("%s %d%%", w.Name, int(math.Round(w.Used*100)))
 		var notes []string
-		if at, ok := budget.Exhaustion(st.Windows[w.Name], now, projectionLookback); ok {
+		if at, ok := budget.Exhaustion(st.Windows[w.Name], now, budget.ProjectionLookback(w.Name)); ok {
 			notes = append(notes, "out in "+Duration(at.Sub(now)))
 		}
 		notes = append(notes, "resets in "+Duration(budget.TimeToReset(w.ResetsAt, now)))

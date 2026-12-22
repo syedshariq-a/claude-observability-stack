@@ -1,0 +1,141 @@
+# Plan limits as error budgets (docs/adr/0006-plan-error-budget.md).
+#
+# Inputs, one series per window ("5h", "7d"), sent by `cos statusline`:
+#   cos_plan_used_ratio                   fraction of the window used, 0 to 1
+#   cos_plan_resets_at_seconds            when the window resets, Unix seconds
+#   cos_plan_observed_timestamp_seconds   when the reading was taken
+#
+# internal/budget computes the same values in Go. deploy/rules/tests is generated
+# from scenarios in that package, with the values Go expects, so promtool checks
+# that both agree.
+#
+# Rules in a group run in order, and each one sees the results of those before
+# it in the same evaluation, so the alerts at the end use this evaluation's values.
+groups:
+  - name: cos-plan-budget
+    rules:
+      - record: cos:plan_used:ratio
+        expr: max by (window) (cos_plan_used_ratio)
+
+      - record: cos:plan_resets_at:seconds
+        expr: max by (window) (cos_plan_resets_at_seconds)
+
+      - record: cos:plan_reading_age:seconds
+        expr: time() - max by (window) (cos_plan_observed_timestamp_seconds)
+
+      - record: cos:plan_remaining:ratio
+        expr: clamp_min(1 - cos:plan_used:ratio, 0)
+
+      - record: cos:plan_time_to_reset:seconds
+        expr: clamp_min(cos:plan_resets_at:seconds - time(), 0)
+
+      # The rate, in fraction of the window per hour, that would use exactly
+      # what is left by the reset.
+      - record: cos:plan_sustainable_rate:per_hour
+        expr: cos:plan_remaining:ratio / (cos:plan_time_to_reset:seconds > 0) * 3600
+
+      # Observed rate over each lookback: the rise from the lowest reading in
+      # the lookback, per hour. Left out when the reset time changed inside the
+      # lookback, so a reset never reads as a burst of use.
+      - record: cos:plan_observed_rate_5m:per_hour
+        expr: |
+          (cos:plan_used:ratio - min by (window) (min_over_time(cos_plan_used_ratio[5m]))) * 12
+          and on (window) (max by (window) (changes(cos_plan_resets_at_seconds[5m])) == 0)
+      - record: cos:plan_observed_rate_15m:per_hour
+        expr: |
+          (cos:plan_used:ratio - min by (window) (min_over_time(cos_plan_used_ratio[15m]))) * 4
+          and on (window) (max by (window) (changes(cos_plan_resets_at_seconds[15m])) == 0)
+      - record: cos:plan_observed_rate_1h:per_hour
+        expr: |
+          (cos:plan_used:ratio - min by (window) (min_over_time(cos_plan_used_ratio[1h]))) * 1
+          and on (window) (max by (window) (changes(cos_plan_resets_at_seconds[1h])) == 0)
+      - record: cos:plan_observed_rate_4h:per_hour
+        expr: |
+          (cos:plan_used:ratio - min by (window) (min_over_time(cos_plan_used_ratio[4h]))) / 4
+          and on (window) (max by (window) (changes(cos_plan_resets_at_seconds[4h])) == 0)
+      - record: cos:plan_observed_rate_24h:per_hour
+        expr: |
+          (cos:plan_used:ratio - min by (window) (min_over_time(cos_plan_used_ratio[24h]))) / 24
+          and on (window) (max by (window) (changes(cos_plan_resets_at_seconds[24h])) == 0)
+
+      # Burn ratio: observed over sustainable. Above 1, the window runs out
+      # before it resets.
+      - record: cos:plan_burn_ratio:5m
+        expr: cos:plan_observed_rate_5m:per_hour / cos:plan_sustainable_rate:per_hour
+      - record: cos:plan_burn_ratio:15m
+        expr: cos:plan_observed_rate_15m:per_hour / cos:plan_sustainable_rate:per_hour
+      - record: cos:plan_burn_ratio:1h
+        expr: cos:plan_observed_rate_1h:per_hour / cos:plan_sustainable_rate:per_hour
+      - record: cos:plan_burn_ratio:4h
+        expr: cos:plan_observed_rate_4h:per_hour / cos:plan_sustainable_rate:per_hour
+      - record: cos:plan_burn_ratio:24h
+        expr: cos:plan_observed_rate_24h:per_hour / cos:plan_sustainable_rate:per_hour
+
+      # When the window runs out at the recent pace (15 minutes for the 5-hour
+      # window, 4 hours for the weekly one), only if that comes before the reset.
+      - record: cos:plan_exhaustion:timestamp_seconds
+        expr: |
+          (
+            time() + cos:plan_remaining:ratio
+              / ((cos:plan_observed_rate_15m:per_hour{window="5h"} or cos:plan_observed_rate_4h:per_hour{window="7d"}) > 0)
+              * 3600
+          ) < cos:plan_resets_at:seconds
+
+      # Every alert needs a reading less than five minutes old, so a machine
+      # where Claude Code is closed never alerts.
+      - alert: PlanBudgetFastBurn
+        expr: |
+          cos:plan_burn_ratio:15m{window="5h"} > 3
+          and cos:plan_burn_ratio:5m{window="5h"} > 3
+          and on (window) cos:plan_reading_age:seconds < 300
+        for: 2m
+        labels:
+          severity: critical
+          component: plan-budget
+        annotations:
+          summary: The {{ $labels.window }} plan window is burning more than 3 times faster than it can last.
+          description: At this pace it runs out well before it resets. See cos report, or the Plan budget dashboard.
+      - alert: PlanBudgetSlowBurn
+        expr: |
+          cos:plan_burn_ratio:1h{window="5h"} > 1.5
+          and cos:plan_burn_ratio:15m{window="5h"} > 1.5
+          and on (window) cos:plan_reading_age:seconds < 300
+        for: 10m
+        labels:
+          severity: warning
+          component: plan-budget
+        annotations:
+          summary: The {{ $labels.window }} plan window is burning more than 1.5 times faster than it can last.
+          description: At this pace it runs out before it resets. See cos report, or the Plan budget dashboard.
+      - alert: PlanBudgetWeeklyBurn
+        expr: |
+          cos:plan_burn_ratio:24h{window="7d"} > 1.5
+          and cos:plan_burn_ratio:4h{window="7d"} > 1.5
+          and on (window) cos:plan_reading_age:seconds < 300
+        for: 30m
+        labels:
+          severity: warning
+          component: plan-budget
+        annotations:
+          summary: The weekly plan window is burning more than 1.5 times faster than it can last.
+          description: At this pace it runs out before it resets. See cos report, or the Plan budget dashboard.
+      - alert: PlanBudgetUsed80
+        expr: |
+          cos:plan_used:ratio >= 0.8 < 0.95
+          and on (window) cos:plan_reading_age:seconds < 300
+        labels:
+          severity: warning
+          component: plan-budget
+        annotations:
+          summary: The {{ $labels.window }} plan window is more than 80 % used.
+          description: See cos report, or the Plan budget dashboard.
+      - alert: PlanBudgetUsed95
+        expr: |
+          cos:plan_used:ratio >= 0.95
+          and on (window) cos:plan_reading_age:seconds < 300
+        labels:
+          severity: critical
+          component: plan-budget
+        annotations:
+          summary: The {{ $labels.window }} plan window is more than 95 % used.
+          description: See cos report, or the Plan budget dashboard.

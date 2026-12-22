@@ -30,6 +30,8 @@ jobs:
         with: {version: "${{ env.GOLANGCI_LINT_VERSION }}", install-only: true}
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
       - run: just lint
+      - name: Generated files are up to date
+        run: just check-generated
 
   test:
     name: Unit tests
@@ -63,6 +65,8 @@ jobs:
         with: {persist-credentials: false}
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
       - run: just check-config
+      - name: Alert rule unit tests
+        run: just test-rules
 
   e2e:
     name: End-to-end tests

@@ -8,3 +8,11 @@ route:
   repeat_interval: 4h
 receivers:
   - name: none
+# A fast burn also trips the slow-burn alert; show only the fast one.
+inhibit_rules:
+  - source_matchers: [alertname="PlanBudgetFastBurn"]
+    target_matchers: [alertname="PlanBudgetSlowBurn"]
+    equal: [window]
+  - source_matchers: [alertname="PlanBudgetUsed95"]
+    target_matchers: [alertname="PlanBudgetUsed80"]
+    equal: [window]
