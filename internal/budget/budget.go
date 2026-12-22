@@ -81,7 +81,8 @@ func ObservedRate(samples []Sample, now time.Time, lookback time.Duration) (perH
 }
 
 // BurnRatio is the observed rate over the sustainable rate. ok is false when
-// either is unknown. A window with nothing left burns at +Inf if still in use.
+// either is unknown. A window with nothing left burns at +Inf if still in use,
+// and has no burn ratio if not.
 func BurnRatio(samples []Sample, now time.Time, lookback time.Duration) (ratio float64, ok bool) {
 	latest, found := LatestAt(samples, now)
 	if !found {
@@ -99,7 +100,7 @@ func BurnRatio(samples []Sample, now time.Time, lookback time.Duration) (ratio f
 		if observed > 0 {
 			return inf(), true
 		}
-		return 0, true
+		return 0, false // nothing left and nothing used: no pace to judge
 	}
 	return observed / sustainable, true
 }

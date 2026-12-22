@@ -509,20 +509,20 @@ tests:
         alertname: PlanBudgetWeeklyBurn
         exp_alerts: []
   - name: slow weekly burn
-    interval: 1m
+    interval: 10m
     input_series:
       - series: cos_plan_used_ratio{job="claude-observability-stack",window="7d"}
-        values: 0+0x29 0.01+0x29 0.02+0x29 0.03+0x29 0.04+0x29 0.05+0x29 0.06+0x29 0.07+0x29 0.08+0x29 0.09+0x29 0.1+0x29 0.11+0x29 0.12+0x29 0.13+0x29 0.14+0x29 0.15+0x29 0.16+0x29 0.17+0x29 0.18+0x29 0.19+0x29 0.2+0x29 0.21+0x29 0.22+0x29 0.23+0x29 0.24+0x29 0.25+0x29 0.26+0x29 0.27+0x29 0.28+0x29 0.29+0x29 0.3+0x29 0.31+0x29 0.32+0x29 0.33+0x29 0.34+0x29 0.35+0x29 0.36+0x29 0.37+0x29 0.38+0x29 0.39+0x29 0.4+0x29 0.41+0x29 0.42+0x29 0.43+0x29 0.44+0x29 0.45+0x29 0.46+0x29 0.47+0x29 0.48+0x29 0.49+0x29 0.5+0x29 0.51+0x29 0.52+0x29 0.53+0x29 0.54+0x29 0.55+0x29 0.56+0x29 0.57+0x29 0.58+0x29 0.59+0x29 0.6
+        values: 0+0x2 0.01+0x2 0.02+0x2 0.03+0x2 0.04+0x2 0.05+0x2 0.06+0x2 0.07+0x2 0.08+0x2 0.09+0x2 0.1+0x2 0.11+0x2 0.12+0x2 0.13+0x2 0.14+0x2 0.15+0x2 0.16+0x2 0.17+0x2 0.18+0x2 0.19+0x2 0.2+0x2 0.21+0x2 0.22+0x2 0.23+0x2 0.24+0x2 0.25+0x2 0.26+0x2 0.27+0x2 0.28+0x2 0.29+0x2 0.3+0x2 0.31+0x2 0.32+0x2 0.33+0x2 0.34+0x2 0.35+0x2 0.36+0x2 0.37+0x2 0.38+0x2 0.39+0x2 0.4+0x2 0.41+0x2 0.42+0x2 0.43+0x2 0.44+0x2 0.45+0x2 0.46+0x2 0.47+0x2 0.48+0x2 0.49+0x2 0.5+0x2 0.51+0x2 0.52+0x2 0.53+0x2 0.54+0x2 0.55+0x2 0.56+0x2 0.57+0x2 0.58+0x2 0.59+0x2 0.6
       - series: cos_plan_resets_at_seconds{job="claude-observability-stack",window="7d"}
-        values: 604800+0x1800
+        values: 604800+0x180
       - series: cos_plan_observed_timestamp_seconds{job="claude-observability-stack",window="7d"}
-        values: 0+60x1800
+        values: 0+600x180
     promql_expr_test:
       - expr: round(cos:plan_burn_ratio:5m, 1e-06)
         eval_time: 3h
         exp_samples:
           - labels: '{window="7d"}'
-            value: 21.06383
+            value: 0
       - expr: round(cos:plan_burn_ratio:15m, 1e-06)
         eval_time: 3h
         exp_samples:
@@ -549,35 +549,35 @@ tests:
           - labels: '{window="7d"}'
             value: 236400
       - expr: round(cos:plan_burn_ratio:5m, 1e-06)
-        eval_time: 30h
+        eval_time: 1803m
         exp_samples:
           - labels: '{window="7d"}'
-            value: 41.4
+            value: 0
       - expr: round(cos:plan_burn_ratio:15m, 1e-06)
-        eval_time: 30h
+        eval_time: 1803m
         exp_samples:
           - labels: '{window="7d"}'
-            value: 13.8
+            value: 13.795
       - expr: round(cos:plan_burn_ratio:1h, 1e-06)
-        eval_time: 30h
+        eval_time: 1803m
         exp_samples:
           - labels: '{window="7d"}'
-            value: 6.9
+            value: 6.8975
       - expr: round(cos:plan_burn_ratio:4h, 1e-06)
-        eval_time: 30h
+        eval_time: 1803m
         exp_samples:
           - labels: '{window="7d"}'
-            value: 6.9
+            value: 6.8975
       - expr: round(cos:plan_burn_ratio:24h, 1e-06)
-        eval_time: 30h
+        eval_time: 1803m
         exp_samples:
           - labels: '{window="7d"}'
-            value: 6.9
+            value: 6.8975
       - expr: round(cos:plan_exhaustion:timestamp_seconds)
-        eval_time: 30h
+        eval_time: 1803m
         exp_samples:
           - labels: '{window="7d"}'
-            value: 180000
+            value: 180180
     alert_rule_test:
       - eval_time: 3h
         alertname: PlanBudgetFastBurn
@@ -594,19 +594,19 @@ tests:
       - eval_time: 3h
         alertname: PlanBudgetWeeklyBurn
         exp_alerts: []
-      - eval_time: 30h
+      - eval_time: 1803m
         alertname: PlanBudgetFastBurn
         exp_alerts: []
-      - eval_time: 30h
+      - eval_time: 1803m
         alertname: PlanBudgetSlowBurn
         exp_alerts: []
-      - eval_time: 30h
+      - eval_time: 1803m
         alertname: PlanBudgetUsed80
         exp_alerts: []
-      - eval_time: 30h
+      - eval_time: 1803m
         alertname: PlanBudgetUsed95
         exp_alerts: []
-      - eval_time: 30h
+      - eval_time: 1803m
         alertname: PlanBudgetWeeklyBurn
         exp_alerts:
           - exp_labels:
@@ -725,5 +725,222 @@ tests:
               description: See cos report, or the Plan budget dashboard.
               summary: The 5h plan window is more than 95 % used.
       - eval_time: 40m
+        alertname: PlanBudgetWeeklyBurn
+        exp_alerts: []
+  - name: readings after the reset
+    interval: 1m
+    input_series:
+      - series: cos_plan_used_ratio{job="claude-observability-stack",window="5h"}
+        values: 0.96+0x40
+      - series: cos_plan_resets_at_seconds{job="claude-observability-stack",window="5h"}
+        values: 1800+0x40
+      - series: cos_plan_observed_timestamp_seconds{job="claude-observability-stack",window="5h"}
+        values: 0+60x40
+    promql_expr_test:
+      - expr: round(cos:plan_burn_ratio:5m, 1e-06)
+        eval_time: 20m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: 0
+      - expr: round(cos:plan_burn_ratio:15m, 1e-06)
+        eval_time: 20m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: 0
+      - expr: round(cos:plan_burn_ratio:1h, 1e-06)
+        eval_time: 20m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: 0
+      - expr: round(cos:plan_burn_ratio:4h, 1e-06)
+        eval_time: 20m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: 0
+      - expr: round(cos:plan_burn_ratio:24h, 1e-06)
+        eval_time: 20m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: 0
+      - expr: round(cos:plan_exhaustion:timestamp_seconds)
+        eval_time: 20m
+        exp_samples: []
+      - expr: round(cos:plan_burn_ratio:5m, 1e-06)
+        eval_time: 35m
+        exp_samples: []
+      - expr: round(cos:plan_burn_ratio:15m, 1e-06)
+        eval_time: 35m
+        exp_samples: []
+      - expr: round(cos:plan_burn_ratio:1h, 1e-06)
+        eval_time: 35m
+        exp_samples: []
+      - expr: round(cos:plan_burn_ratio:4h, 1e-06)
+        eval_time: 35m
+        exp_samples: []
+      - expr: round(cos:plan_burn_ratio:24h, 1e-06)
+        eval_time: 35m
+        exp_samples: []
+      - expr: round(cos:plan_exhaustion:timestamp_seconds)
+        eval_time: 35m
+        exp_samples: []
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: PlanBudgetFastBurn
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: PlanBudgetSlowBurn
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: PlanBudgetUsed80
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: PlanBudgetUsed95
+        exp_alerts:
+          - exp_labels:
+              component: plan-budget
+              severity: critical
+              window: 5h
+            exp_annotations:
+              description: See cos report, or the Plan budget dashboard.
+              summary: The 5h plan window is more than 95 % used.
+      - eval_time: 20m
+        alertname: PlanBudgetWeeklyBurn
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: PlanBudgetFastBurn
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: PlanBudgetSlowBurn
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: PlanBudgetUsed80
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: PlanBudgetUsed95
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: PlanBudgetWeeklyBurn
+        exp_alerts: []
+  - name: all used
+    interval: 1m
+    input_series:
+      - series: cos_plan_used_ratio{job="claude-observability-stack",window="5h"}
+        values: 0.7 0.72 0.74 0.76 0.78 0.8 0.82 0.84 0.86 0.88 0.9 0.92 0.94 0.96 0.98 1+0x15
+      - series: cos_plan_resets_at_seconds{job="claude-observability-stack",window="5h"}
+        values: 18000+0x30
+      - series: cos_plan_observed_timestamp_seconds{job="claude-observability-stack",window="5h"}
+        values: 0+60x30
+    promql_expr_test:
+      - expr: round(cos:plan_burn_ratio:5m, 1e-06)
+        eval_time: 16m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: .inf
+      - expr: round(cos:plan_burn_ratio:15m, 1e-06)
+        eval_time: 16m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: .inf
+      - expr: round(cos:plan_burn_ratio:1h, 1e-06)
+        eval_time: 16m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: .inf
+      - expr: round(cos:plan_burn_ratio:4h, 1e-06)
+        eval_time: 16m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: .inf
+      - expr: round(cos:plan_burn_ratio:24h, 1e-06)
+        eval_time: 16m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: .inf
+      - expr: round(cos:plan_exhaustion:timestamp_seconds)
+        eval_time: 16m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: 960
+      - expr: round(cos:plan_burn_ratio:5m, 1e-06)
+        eval_time: 30m
+        exp_samples: []
+      - expr: round(cos:plan_burn_ratio:15m, 1e-06)
+        eval_time: 30m
+        exp_samples: []
+      - expr: round(cos:plan_burn_ratio:1h, 1e-06)
+        eval_time: 30m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: .inf
+      - expr: round(cos:plan_burn_ratio:4h, 1e-06)
+        eval_time: 30m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: .inf
+      - expr: round(cos:plan_burn_ratio:24h, 1e-06)
+        eval_time: 30m
+        exp_samples:
+          - labels: '{window="5h"}'
+            value: .inf
+      - expr: round(cos:plan_exhaustion:timestamp_seconds)
+        eval_time: 30m
+        exp_samples: []
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: PlanBudgetFastBurn
+        exp_alerts:
+          - exp_labels:
+              component: plan-budget
+              severity: critical
+              window: 5h
+            exp_annotations:
+              description: At this pace it runs out well before it resets. See cos report, or the Plan budget dashboard.
+              summary: The 5h plan window is burning more than 3 times faster than it can last.
+      - eval_time: 16m
+        alertname: PlanBudgetSlowBurn
+        exp_alerts:
+          - exp_labels:
+              component: plan-budget
+              severity: warning
+              window: 5h
+            exp_annotations:
+              description: At this pace it runs out before it resets. See cos report, or the Plan budget dashboard.
+              summary: The 5h plan window is burning more than 1.5 times faster than it can last.
+      - eval_time: 16m
+        alertname: PlanBudgetUsed80
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: PlanBudgetUsed95
+        exp_alerts:
+          - exp_labels:
+              component: plan-budget
+              severity: critical
+              window: 5h
+            exp_annotations:
+              description: See cos report, or the Plan budget dashboard.
+              summary: The 5h plan window is more than 95 % used.
+      - eval_time: 16m
+        alertname: PlanBudgetWeeklyBurn
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: PlanBudgetFastBurn
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: PlanBudgetSlowBurn
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: PlanBudgetUsed80
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: PlanBudgetUsed95
+        exp_alerts:
+          - exp_labels:
+              component: plan-budget
+              severity: critical
+              window: 5h
+            exp_annotations:
+              description: See cos report, or the Plan budget dashboard.
+              summary: The 5h plan window is more than 95 % used.
+      - eval_time: 30m
         alertname: PlanBudgetWeeklyBurn
         exp_alerts: []

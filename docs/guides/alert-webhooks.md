@@ -49,9 +49,9 @@ just stack-up
 | Alert | Severity | Fires when |
 | --- | --- | --- |
 | `PlanBudgetFastBurn` | critical | the 5-hour window is burning more than 3 times faster than it can last, over 15 and 5 minutes, for 2 minutes |
-| `PlanBudgetSlowBurn` | warning | the 5-hour window is burning more than 1.5 times faster, over an hour and 15 minutes, for 10 minutes |
-| `PlanBudgetWeeklyBurn` | warning | the weekly window is burning more than 1.5 times faster, over 24 and 4 hours, for 30 minutes |
-| `PlanBudgetUsed80` | warning | a window is 80 % used |
-| `PlanBudgetUsed95` | critical | a window is 95 % used |
+| `PlanBudgetSlowBurn` | warning | the 5-hour window is burning more than 1.5 times faster, over an hour and 15 minutes, for 2 minutes |
+| `PlanBudgetWeeklyBurn` | warning | the weekly window is burning more than 1.5 times faster, over 24 and 4 hours, for 2 minutes |
+| `PlanBudgetUsed80` | warning | a window that has not reset yet is 80 % used |
+| `PlanBudgetUsed95` | critical | a window that has not reset yet is 95 % used |
 
 Every alert needs a status line reading less than five minutes old, so none fires while Claude Code is closed. [Your plan limit is an error budget](../concepts/plan-error-budget.md) explains the burn ratio with numbers.

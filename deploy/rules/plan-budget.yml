@@ -59,17 +59,18 @@ groups:
           and on (window) (max by (window) (changes(cos_plan_resets_at_seconds[24h])) == 0)
 
       # Burn ratio: observed over sustainable. Above 1, the window runs out
-      # before it resets.
+      # before it resets. With nothing left, any rise is +Inf, and no rise is
+      # 0/0, which `>= 0` drops: there is no pace to judge.
       - record: cos:plan_burn_ratio:5m
-        expr: cos:plan_observed_rate_5m:per_hour / cos:plan_sustainable_rate:per_hour
+        expr: cos:plan_observed_rate_5m:per_hour / cos:plan_sustainable_rate:per_hour >= 0
       - record: cos:plan_burn_ratio:15m
-        expr: cos:plan_observed_rate_15m:per_hour / cos:plan_sustainable_rate:per_hour
+        expr: cos:plan_observed_rate_15m:per_hour / cos:plan_sustainable_rate:per_hour >= 0
       - record: cos:plan_burn_ratio:1h
-        expr: cos:plan_observed_rate_1h:per_hour / cos:plan_sustainable_rate:per_hour
+        expr: cos:plan_observed_rate_1h:per_hour / cos:plan_sustainable_rate:per_hour >= 0
       - record: cos:plan_burn_ratio:4h
-        expr: cos:plan_observed_rate_4h:per_hour / cos:plan_sustainable_rate:per_hour
+        expr: cos:plan_observed_rate_4h:per_hour / cos:plan_sustainable_rate:per_hour >= 0
       - record: cos:plan_burn_ratio:24h
-        expr: cos:plan_observed_rate_24h:per_hour / cos:plan_sustainable_rate:per_hour
+        expr: cos:plan_observed_rate_24h:per_hour / cos:plan_sustainable_rate:per_hour >= 0
 
       # When the window runs out at the recent pace (15 minutes for the 5-hour
       # window, 4 hours for the weekly one), only if that comes before the reset.
@@ -82,7 +83,11 @@ groups:
           ) < cos:plan_resets_at:seconds
 
       # Every alert needs a reading less than five minutes old, so a machine
-      # where Claude Code is closed never alerts.
+      # where Claude Code is closed never alerts. That also resets any `for`
+      # after five quiet minutes, so the `for` durations stay short: the
+      # lookbacks are what make an alert mean a sustained burn. The use
+      # alerts also need the window not to have reset: an idle session can
+      # redraw an old window's use after its reset.
       - alert: PlanBudgetFastBurn
         expr: |
           cos:plan_burn_ratio:15m{window="5h"} > 3
@@ -100,7 +105,7 @@ groups:
           cos:plan_burn_ratio:1h{window="5h"} > 1.5
           and cos:plan_burn_ratio:15m{window="5h"} > 1.5
           and on (window) cos:plan_reading_age:seconds < 300
-        for: 10m
+        for: 2m
         labels:
           severity: warning
           component: plan-budget
@@ -112,7 +117,7 @@ groups:
           cos:plan_burn_ratio:24h{window="7d"} > 1.5
           and cos:plan_burn_ratio:4h{window="7d"} > 1.5
           and on (window) cos:plan_reading_age:seconds < 300
-        for: 30m
+        for: 2m
         labels:
           severity: warning
           component: plan-budget
@@ -123,6 +128,7 @@ groups:
         expr: |
           cos:plan_used:ratio >= 0.8 < 0.95
           and on (window) cos:plan_reading_age:seconds < 300
+          and on (window) cos:plan_time_to_reset:seconds > 0
         labels:
           severity: warning
           component: plan-budget
@@ -133,6 +139,7 @@ groups:
         expr: |
           cos:plan_used:ratio >= 0.95
           and on (window) cos:plan_reading_age:seconds < 300
+          and on (window) cos:plan_time_to_reset:seconds > 0
         labels:
           severity: critical
           component: plan-budget

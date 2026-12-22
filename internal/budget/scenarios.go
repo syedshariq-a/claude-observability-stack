@@ -133,10 +133,12 @@ func Scenarios() []Scenario {
 			Evals: []Eval{{At: 80 * m, Alerts: []string{"PlanBudgetFastBurn", "PlanBudgetSlowBurn"}}, {At: 92 * m}},
 		},
 		{
-			// 2 % an hour against a sustainable 0.6 % an hour, for 30 hours.
-			Name: "slow weekly burn", Window: "7d", Step: m,
-			Points: series(m, 30*h, fixed(7*24*h), func(t time.Duration) float64 { return whole(0.02 * hours(t)) }),
-			Evals:  []Eval{{At: 3 * h}, {At: 30 * h, Alerts: []string{"PlanBudgetWeeklyBurn"}}},
+			// 2 % an hour against a sustainable 0.6 % an hour, for 30 hours,
+			// with a reading only every 10 minutes: Prometheus forgets a
+			// reading after 5, so the alert must fire within one reading.
+			Name: "slow weekly burn", Window: "7d", Step: 10 * m,
+			Points: series(10*m, 30*h, fixed(7*24*h), func(t time.Duration) float64 { return whole(0.02 * hours(t)) }),
+			Evals:  []Eval{{At: 3 * h}, {At: 30*h + 3*m, Alerts: []string{"PlanBudgetWeeklyBurn"}}},
 		},
 		{
 			// Use that is high but no longer rising.
@@ -148,6 +150,25 @@ func Scenarios() []Scenario {
 				return 0.96
 			}),
 			Evals: []Eval{{At: 15 * m, Alerts: []string{"PlanBudgetUsed80"}}, {At: 40 * m, Alerts: []string{"PlanBudgetUsed95"}}},
+		},
+		{
+			// An idle session keeps redrawing 96 % after the window reset at
+			// 30 minutes. The old window's use must not alert.
+			Name: "readings after the reset", Window: "5h", Step: m,
+			Points: series(m, 40*m, fixed(30*m), func(time.Duration) float64 { return 0.96 }),
+			Evals:  []Eval{{At: 20 * m, Alerts: []string{"PlanBudgetUsed95"}}, {At: 35 * m}},
+		},
+		{
+			// Two points a minute from 70 % until nothing is left at 15
+			// minutes, then no more use. While use still rises with nothing
+			// left the burn ratio is +Inf; once it stops there is no pace to
+			// judge in the short lookbacks, and only the use alert remains.
+			Name: "all used", Window: "5h", Step: m,
+			Points: series(m, 30*m, fixed(5*h), func(t time.Duration) float64 { return min(1, whole(0.70+0.02*t.Minutes())) }),
+			Evals: []Eval{
+				{At: 16 * m, Alerts: []string{"PlanBudgetFastBurn", "PlanBudgetSlowBurn", "PlanBudgetUsed95"}},
+				{At: 30 * m, Alerts: []string{"PlanBudgetUsed95"}},
+			},
 		},
 	}
 }

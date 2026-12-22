@@ -120,7 +120,7 @@ func run() error {
 			at := base.Add(ev.At)
 			for _, lb := range budget.Lookbacks {
 				var exp []expSample
-				if r, ok := budget.BurnRatio(samples, at, lb); ok && !math.IsInf(r, 0) {
+				if r, ok := budget.BurnRatio(samples, at, lb); ok {
 					exp = append(exp, expSample{Labels: fmt.Sprintf(`{window=%q}`, sc.Window), Value: round(r, ratioStep)})
 				}
 				g.PromqlExprTest = append(g.PromqlExprTest, promqlTest{

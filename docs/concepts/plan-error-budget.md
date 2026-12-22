@@ -46,7 +46,7 @@ Both are above 3. If that holds for two minutes, `PlanBudgetFastBurn` fires. The
 ⚠ PlanBudgetFastBurn | Opus | 5h 52% (out in 42m, resets in 2h25m)
 ```
 
-The numbers on this page are checked by `TestWorkedExample` in `internal/budget`.
+The numbers above are checked by `TestWorkedExample` in `internal/budget`.
 
 ## The weekly window
 
@@ -61,5 +61,5 @@ The same calculation applies to the weekly window, with longer lookbacks of 24 a
 ## Limits
 
 - Readings exist only while Claude Code runs, and every alert needs a reading less than five minutes old. Use on claude.ai counts against the same windows, but shows up only at the next reading.
-- Whole percents make short lookbacks coarse: one point more or less in a 5-minute lookback changes its rate by 12 points an hour. The alerts need both lookbacks above the threshold, and the fast-burn alert must hold for two minutes, so a single point does not fire it.
+- Whole percents make short lookbacks coarse: one point more or less in a 5-minute lookback changes its rate by 12 points an hour. The alerts need both lookbacks above the threshold for two minutes, so a single point does not fire them.
 - A projection is a straight line from the recent pace. It is a warning, not a forecast.

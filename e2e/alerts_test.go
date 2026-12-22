@@ -5,6 +5,7 @@ package e2e
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -68,6 +69,12 @@ func TestSprintFiresFastBurnAlert(t *testing.T) {
 		time.Sleep(15 * time.Second)
 	}
 
+	// The slow-burn alert fires too, and Alertmanager must hide it.
+	eventually(t, "PlanBudgetSlowBurn inhibited by PlanBudgetFastBurn", func() error {
+		sendAt(time.Now())
+		return slowBurnInhibited()
+	})
+
 	input := fmt.Sprintf(`{"model":{"display_name":"Opus"},"rate_limits":{"five_hour":{"used_percentage":%g,"resets_at":%d}}}`,
 		math.Round(used(time.Now())*100), reset.Unix())
 	out := runStatusline(t, buildCos(t), []byte(input), "COS_CACHE_DIR="+t.TempDir(), "COS_TIMEOUT=2s")
@@ -76,11 +83,33 @@ func TestSprintFiresFastBurnAlert(t *testing.T) {
 	}
 }
 
-// firingPlanAlerts returns the plan alerts Alertmanager shows: active, and
-// neither silenced nor inhibited.
-func firingPlanAlerts() (map[string]bool, error) {
-	url := alertmanagerURL + `/api/v2/alerts?active=true&silenced=false&inhibited=false&filter=component%3D%22plan-budget%22`
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, http.NoBody)
+func slowBurnInhibited() error {
+	alerts, err := getAlerts(`/api/v2/alerts?filter=alertname%3D%22PlanBudgetSlowBurn%22`)
+	if err != nil {
+		return err
+	}
+	for _, a := range alerts {
+		if a.Labels["window"] != "5h" {
+			continue
+		}
+		if a.Status.State != "suppressed" || len(a.Status.InhibitedBy) == 0 {
+			return fmt.Errorf("slow-burn alert is %s, inhibited by %v", a.Status.State, a.Status.InhibitedBy)
+		}
+		return nil
+	}
+	return errors.New("no slow-burn alert yet")
+}
+
+type amAlert struct {
+	Labels map[string]string `json:"labels"`
+	Status struct {
+		State       string   `json:"state"`
+		InhibitedBy []string `json:"inhibitedBy"`
+	} `json:"status"`
+}
+
+func getAlerts(path string) ([]amAlert, error) {
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, alertmanagerURL+path, http.NoBody)
 	if err != nil {
 		return nil, err
 	}
@@ -92,10 +121,16 @@ func firingPlanAlerts() (map[string]bool, error) {
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("alertmanager: %s", resp.Status)
 	}
-	var alerts []struct {
-		Labels map[string]string `json:"labels"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&alerts); err != nil {
+	var alerts []amAlert
+	err = json.NewDecoder(resp.Body).Decode(&alerts)
+	return alerts, err
+}
+
+// firingPlanAlerts returns the plan alerts Alertmanager shows: active, and
+// neither silenced nor inhibited.
+func firingPlanAlerts() (map[string]bool, error) {
+	alerts, err := getAlerts(`/api/v2/alerts?active=true&silenced=false&inhibited=false&filter=component%3D%22plan-budget%22`)
+	if err != nil {
 		return nil, err
 	}
 	out := map[string]bool{}

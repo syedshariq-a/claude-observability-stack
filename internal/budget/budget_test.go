@@ -68,6 +68,10 @@ func TestBurnRatioAndExhaustion(t *testing.T) {
 	if r, ok := BurnRatio(full, at(0), 15*time.Minute); !ok || !math.IsInf(r, 1) {
 		t.Errorf("an exhausted window still in use burns at +Inf, got %v", r)
 	}
+	idle := []Sample{{at(-14), 1.0, reset}, {at(0), 1.0, reset}}
+	if r, ok := BurnRatio(idle, at(0), 15*time.Minute); ok {
+		t.Errorf("an exhausted window no longer in use has no burn ratio, got %v", r)
+	}
 }
 
 // TestWorkedExample checks the numbers in docs/concepts/plan-error-budget.md.
