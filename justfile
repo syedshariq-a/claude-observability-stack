@@ -54,6 +54,10 @@ stack-down:
 e2e *args:
     go test -tags e2e -count=1 {{ args }} ./e2e/...
 
+# Measure how long `cos statusline` takes, with the collector up and down.
+bench-statusline n="200": build
+    go run ./tools/benchstatusline -bin bin/cos -n {{ n }}
+
 # Replay the recorded sessions into the running stack.
 demo:
     go run ./cmd/cos demo
