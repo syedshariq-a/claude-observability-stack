@@ -1,0 +1,17 @@
+{
+  "recorded": true,
+  "claude_code_version": "2.1.354",
+  "captured": "2026-12-22",
+  "os": "darwin arm64",
+  "plan": "pro",
+  "scrubbed_by": "hand-built",
+  "description": "Status line input from the interactive session. The key structure, the types, `version` and `rate_limits` are recorded; every other value is synthetic, because the recorder kept only key names and rate_limits. first-run.json is the run at session start, before any API response, with no rate_limits.",
+  "observed_run_offsets_seconds": [
+    0,
+    13.56,
+    14.16,
+    54.91,
+    96.03
+  ],
+  "offsets_note": "Runs happened at session start and after each assistant message. The 40 s spacing comes from the test driver's pacing between prompts, not from Claude Code."
+}

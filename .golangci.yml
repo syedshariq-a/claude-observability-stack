@@ -33,6 +33,9 @@ linters:
       excludes:
         # The binary runs commands the user configured on purpose (--wrap, docker compose).
         - G204
+        # It also reads and writes files at paths the user gives it.
+        - G304
+        - G703
   exclusions:
     presets:
       - std-error-handling

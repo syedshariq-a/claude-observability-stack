@@ -1,0 +1,9 @@
+{
+  "recorded": true,
+  "claude_code_version": "2.1.354",
+  "captured": "2026-12-22",
+  "os": "darwin arm64",
+  "plan": "pro",
+  "scrubbed_by": "tools/scrubfixture (allowlist)",
+  "description": "The same `claude -p` run with OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=cumulative."
+}

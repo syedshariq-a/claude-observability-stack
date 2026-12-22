@@ -1,0 +1,9 @@
+{
+  "recorded": true,
+  "claude_code_version": "2.1.354",
+  "captured": "2026-12-22",
+  "os": "darwin arm64",
+  "plan": "pro",
+  "scrubbed_by": "tools/scrubfixture (allowlist)",
+  "description": "One interactive session with three one-word prompts about 40 s apart, OTEL_METRIC_EXPORT_INTERVAL=10000."
+}
