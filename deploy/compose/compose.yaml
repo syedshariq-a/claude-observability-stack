@@ -36,6 +36,11 @@ services:
     volumes: ["loki:/loki"]
     mem_limit: 512m
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3100/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   alertmanager:
     build: alertmanager
