@@ -1,0 +1,43 @@
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: 0.0.0.0:4317}
+      http: {endpoint: 0.0.0.0:4318}
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 200
+    spike_limit_mib: 50
+  # Claude Code puts the account's identity on every data point and event.
+  # None of it is needed locally, so it never reaches storage (ADR 0004).
+  transform/scrub:
+    error_mode: ignore
+    metric_statements:
+      - delete_matching_keys(datapoint.attributes, "^(user|organization)\\.")
+    log_statements:
+      - delete_matching_keys(log.attributes, "^(user|organization)\\.")
+
+exporters:
+  # One local user sends little data, so exporters send without batching.
+  # Prometheus stores Claude Code's delta sums as they are (ADR 0003).
+  otlp_http/prometheus:
+    endpoint: http://prometheus:9090/api/v1/otlp
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/scrub]
+      exporters: [otlp_http/prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/scrub]
+      exporters: [otlp_http/loki]

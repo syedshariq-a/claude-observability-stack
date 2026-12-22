@@ -27,4 +27,4 @@ Option 3 was tested before choosing it: recorded exports were replayed through t
 - `otlp-native-delta-ingestion` is an experimental Prometheus feature. If it changes, the end-to-end tests fail and this decision is revisited. The fallback is option 2 with a long `max_stale`.
 - Standard Grafana counter panels and `rate()` give wrong answers on these series. The dashboards here are generated, so they use `sum_over_time` consistently. Anyone writing their own queries needs to know, which the docs say.
 - One series per session and attribute set. A heavy user might start a few hundred sessions a week; with about twenty series each, that is a few thousand series a week. This is small for a local Prometheus.
-- This choice also settles how metrics reach Prometheus: the OTLP receiver, not remote write, because only the OTLP receiver has native delta ingestion.
+- It also decides how metrics reach Prometheus: [ADR 0005](0005-prometheus-otlp-receiver.md).

@@ -1,0 +1,10 @@
+# No receiver by default: firing alerts show in the status line and in Grafana.
+# docs/guides/alert-webhooks.md shows how to add one.
+route:
+  receiver: none
+  group_by: [alertname, window]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+receivers:
+  - name: none

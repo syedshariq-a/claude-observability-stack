@@ -2,8 +2,76 @@ name: claude-observability-stack
 
 # Configuration is copied into small images rather than bind-mounted, so the stack
 # also works when Docker runs in a VM that does not share the host's folders.
+# Every published port binds to 127.0.0.1 only; a test checks this. Inside the
+# network, services listen on all interfaces so they can reach each other.
 services:
-  # `docker compose --profile capture up capture` records raw telemetry to files.
+  collector:
+    build: collector
+    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318", "127.0.0.1:13133:13133"]
+    depends_on: [prometheus, loki]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  prometheus:
+    build: {context: .., dockerfile: compose/prometheus/Dockerfile}
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-otlp-receiver
+      - --enable-feature=otlp-native-delta-ingestion
+    ports: ["127.0.0.1:9090:9090"]
+    volumes: ["prometheus:/prometheus"]
+    mem_limit: 512m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  loki:
+    build: loki
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    ports: ["127.0.0.1:3100:3100"]
+    volumes: ["loki:/loki"]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  alertmanager:
+    build: alertmanager
+    ports: ["127.0.0.1:9093:9093"]
+    volumes: ["alertmanager:/alertmanager"]
+    mem_limit: 128m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9093/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  grafana:
+    build: {context: .., dockerfile: compose/grafana/Dockerfile}
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SECURITY_X_XSS_PROTECTION: "false"
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["grafana:/var/lib/grafana"]
+    depends_on: [prometheus, loki, alertmanager]
+    mem_limit: 384m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # `docker compose --profile capture up capture` records raw telemetry to files
+  # instead. It uses the same ports, so stop the collector first.
   capture:
     profiles: [capture]
     build: capture
@@ -11,4 +79,8 @@ services:
     volumes: ["capture:/capture"]
 
 volumes:
+  prometheus:
+  loki:
+  alertmanager:
+  grafana:
   capture:

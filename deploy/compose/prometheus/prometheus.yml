@@ -1,0 +1,22 @@
+global:
+  evaluation_interval: 15s
+
+# Nothing is scraped: every series arrives over OTLP from the collector.
+otlp:
+  translation_strategy: UnderscoreEscapingWithSuffixes
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [alertmanager:9093]
+
+storage:
+  tsdb:
+    # Claude Code exports every 60 s and the status line only on redraw, so
+    # samples can arrive late. Replays and tests also write recent history.
+    out_of_order_time_window: 2h
+    retention:
+      time: 400d

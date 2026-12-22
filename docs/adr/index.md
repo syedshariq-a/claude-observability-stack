@@ -8,3 +8,4 @@ Each record covers one decision: the situation, what was chosen, and what it cos
 | [0002](0002-go-for-the-binary.md) | Go for the `cos` binary |
 | [0003](0003-keep-delta-temporality.md) | Keep Claude Code's delta sums, and store them in Prometheus as they are |
 | [0004](0004-attributes-dropped.md) | The collector drops the account's identity before anything is stored |
+| [0005](0005-prometheus-otlp-receiver.md) | Metrics reach Prometheus through its OTLP receiver |
