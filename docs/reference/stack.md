@@ -31,6 +31,12 @@ Prometheus and Loki keep 400 days, so monthly and yearly panels have their data.
 
 The data lives in Docker volumes, not in the files' directory, so `cos stack down` and a new `cos stack up` keep it. An upgraded `cos` replaces the files with its own on `cos stack up`.
 
+To delete the data, stop the stack and remove its volumes:
+
+```bash
+docker compose -f ~/.local/share/claude-observability-stack/compose/compose.yaml down --volumes
+```
+
 ## Grafana login
 
 Grafana requires a login: anonymous access and sign-up are off. The `admin` password is generated at first start and kept in Grafana's volume. Print it with:

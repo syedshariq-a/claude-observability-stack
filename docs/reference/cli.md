@@ -105,4 +105,4 @@ Sends made-up Claude Code telemetry to the stack: four sessions over the last 1 
 | `--seed` | Picks the made-up data. |
 | `--replay` | Sends the recorded Claude Code sessions in `testdata/recorded` instead, moved to the present. |
 
-The data looks real and stays for the retention period, so use a stack you keep for demonstrations, or delete the volumes afterwards. Costs use made-up prices.
+The data looks real and stays for the retention period, so use a stack you keep for demonstrations, or [delete the volumes](stack.md#retention) afterwards. Costs use made-up prices.
