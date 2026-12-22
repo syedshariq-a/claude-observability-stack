@@ -56,7 +56,7 @@
           ]
         },
         "percentChangeColorMode": "standard",
-        "orientation": ""
+        "orientation": "vertical"
       },
       "fieldConfig": {
         "defaults": {
@@ -113,7 +113,7 @@
           ]
         },
         "percentChangeColorMode": "standard",
-        "orientation": ""
+        "orientation": "vertical"
       },
       "fieldConfig": {
         "defaults": {
@@ -170,7 +170,7 @@
           ]
         },
         "percentChangeColorMode": "standard",
-        "orientation": ""
+        "orientation": "vertical"
       },
       "fieldConfig": {
         "defaults": {
@@ -227,7 +227,7 @@
           ]
         },
         "percentChangeColorMode": "standard",
-        "orientation": ""
+        "orientation": "vertical"
       },
       "fieldConfig": {
         "defaults": {
@@ -284,7 +284,7 @@
           ]
         },
         "percentChangeColorMode": "standard",
-        "orientation": ""
+        "orientation": "vertical"
       },
       "fieldConfig": {
         "defaults": {
@@ -342,7 +342,7 @@
           ]
         },
         "percentChangeColorMode": "standard",
-        "orientation": ""
+        "orientation": "vertical"
       },
       "fieldConfig": {
         "defaults": {

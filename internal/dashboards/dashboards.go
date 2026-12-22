@@ -154,6 +154,9 @@ func statPanel(title, description, unit string, w uint32) *stat.PanelBuilder {
 		GraphMode(common.BigValueGraphModeNone).
 		ColorMode(common.BigValueColorModeValue).
 		TextMode(common.BigValueTextModeAuto).
+		// Side by side: stacked, a second series (the weekly window) falls
+		// below the panel's height and is cut off.
+		Orientation(common.VizOrientationVertical).
 		ReduceOptions(common.NewReduceDataOptionsBuilder().Calcs([]string{"lastNotNull"})).
 		Thresholds(steps(nil))
 }
