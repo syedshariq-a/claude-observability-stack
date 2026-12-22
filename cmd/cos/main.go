@@ -27,6 +27,7 @@ type command struct {
 func commands() []command {
 	return []command{
 		{"setup", "Point Claude Code's telemetry at the stack and make cos its status line", runSetup},
+		{"doctor", "Check the setup, the stack and the data, and say how to fix problems", runDoctor},
 		{"statusline", "Status line command: show plan usage and send it to the stack", runStatusline},
 		{"demo", "Send demonstration telemetry to the local stack", runDemo},
 		{"version", "Print the version", func(_ context.Context, _ []string, stdout, _ io.Writer) error {
@@ -65,6 +66,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return 0
 		case errors.Is(err, errUsage):
 			return 2
+		case errors.Is(err, errChecksFailed):
+			return 1
 		default:
 			fmt.Fprintf(stderr, "cos %s: %v\n", c.name, err)
 			return 1

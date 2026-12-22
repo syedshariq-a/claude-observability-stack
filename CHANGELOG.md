@@ -19,3 +19,4 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 - Concept page on plan limits as error budgets, with a worked example checked by a test, and a guide to sending plan alerts to a webhook.
 - Four Grafana dashboards, written in Go with the Grafana Foundation SDK: plan budget, usage, sessions and tools, and value. End-to-end tests run every panel's queries through Grafana and check that each returns data.
 - `cos setup`: shows, and with `--apply` makes, the change to Claude Code's settings that sends its telemetry to the stack and runs `cos statusline`, keeping an existing status line. It backs up the file first and keeps prompt logging off unless `--log-prompts` is given.
+- `cos doctor`: checks the settings, the status line, Docker and its credential helper, each service, whether telemetry and plan readings arrive, and clock skew between this machine and Prometheus, with a fix for each problem.

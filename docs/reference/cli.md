@@ -5,6 +5,7 @@
 | Command | Does |
 | --- | --- |
 | [`cos setup`](#cos-setup) | Points Claude Code's telemetry at the stack and makes `cos` its status line |
+| [`cos doctor`](#cos-doctor) | Checks the setup, the stack and the data, and says how to fix problems |
 | [`cos statusline`](statusline.md) | The status line command Claude Code runs |
 | `cos demo` | Sends demonstration telemetry to the stack |
 | `cos version` | Prints the version |
@@ -30,3 +31,19 @@ It sets `statusLine` to run `cos statusline`. If you already have a status line,
 Prompt text stays redacted. `--log-prompts` also sets `OTEL_LOG_USER_PROMPTS=1`, which stores every prompt you write in Loki on your machine.
 
 Settings in other files, such as a project's `.claude/settings.json` or managed settings, can override the user settings. `cos doctor` reports what the running environment ends up with.
+
+## cos doctor
+
+Checks each piece between Claude Code and the dashboards, in the order data flows, and prints one line per check with a fix for each problem. It exits with 1 if a check failed.
+
+| Check | Fails or warns when |
+| --- | --- |
+| Telemetry settings | Telemetry is off, the exporters lack `otlp`, the endpoint or protocol is not the stack's, or temporality is not delta. It reads the settings file's `env` and the environment it runs in. |
+| Status line setting | The status line does not run `cos statusline`. |
+| Status line runs | The status line has not run yet, or its log shows a problem, such as a collector that was down. |
+| Docker | Docker does not answer. |
+| Docker credential helper | The `credsStore` helper in Docker's `config.json` does not answer within 5 seconds. Docker Desktop's helper does this when Docker Desktop is not running, and every image pull then hangs. |
+| Collector, Prometheus, Loki, Alertmanager, Grafana | The service is not ready. Loki reports not ready for about 15 seconds after it starts. |
+| Claude Code telemetry | Prometheus has no Claude Code metrics from the last 24 hours. |
+| Plan readings | Prometheus has no plan reading from the last 5 minutes. |
+| Clock | Prometheus's clock is more than 30 seconds (warning) or 2 minutes (failure) away from this machine's. A Docker VM's clock can drift, and plan alerts ignore readings more than 5 minutes old. |
