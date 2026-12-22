@@ -10,10 +10,23 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"runtime/debug"
+	"strings"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
 var version = "dev"
+
+// buildVersion is version, or for `go install ...@v0.1.0` the module version.
+func buildVersion() string {
+	if version != "dev" {
+		return version
+	}
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return strings.TrimPrefix(info.Main.Version, "v")
+	}
+	return version
+}
 
 // errUsage marks a command-line mistake: exit code 2, usage already printed.
 var errUsage = errors.New("usage")
@@ -33,7 +46,7 @@ func commands() []command {
 		{"statusline", "Status line command: show plan usage and send it to the stack", runStatusline},
 		{"demo", "Send demonstration telemetry to the local stack", runDemo},
 		{"version", "Print the version", func(_ context.Context, _ []string, stdout, _ io.Writer) error {
-			_, err := fmt.Fprintln(stdout, "cos", version)
+			_, err := fmt.Fprintln(stdout, "cos", buildVersion())
 			return err
 		}},
 	}

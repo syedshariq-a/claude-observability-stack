@@ -21,6 +21,7 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 - `cos setup`: shows, and with `--apply` makes, the change to Claude Code's settings that sends its telemetry to the stack and runs `cos statusline`, keeping an existing status line. It backs up the file first and keeps prompt logging off unless `--log-prompts` is given.
 - `cos report`: today's and this week's tokens by model, cache hit ratio and API-equivalent cost, and each plan window's use, burn ratio, projected run-out and firing alerts, as text or `--json`.
 - Release builds for macOS and Linux, amd64 and arm64, with checksums and an SBOM per archive. CI builds a snapshot on every push.
+- `cos version` reports the module version when installed with `go install`.
 - Guides: using an existing Prometheus, Loki, Grafana or Alertmanager, and adding Langfuse for conversation traces.
 - `cos demo` sends made-up telemetry by default: sessions, API requests, tools, edits, commits and plan readings over the last two hours, repeatable by seed, with `--live` to keep sending. `--replay` sends the recorded sessions as before.
 - `cos stack up|down|status|password`: runs the stack with only Docker installed, from the compose files, rules and dashboards the binary carries.
