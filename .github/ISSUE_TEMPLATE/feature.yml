@@ -1,0 +1,12 @@
+name: Feature request
+description: Something it should do that it does not
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What do you want to see or be told, and why?
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Which Claude Code data would it come from?
+      description: A metric, an event or a status line field, if you know it.
