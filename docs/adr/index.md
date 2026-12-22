@@ -6,3 +6,5 @@ Each record covers one decision: the situation, what was chosen, and what it cos
 | --- | --- |
 | [0001](0001-no-proxy.md) | No proxy: data comes from Claude Code's OpenTelemetry export and its status line |
 | [0002](0002-go-for-the-binary.md) | Go for the `cos` binary |
+| [0003](0003-keep-delta-temporality.md) | Keep Claude Code's delta sums, and store them in Prometheus as they are |
+| [0004](0004-attributes-dropped.md) | The collector drops the account's identity before anything is stored |
