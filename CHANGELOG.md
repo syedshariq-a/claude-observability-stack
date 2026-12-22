@@ -4,6 +4,8 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
 ### Added
 
 - Go module, `cos` command skeleton, and continuous integration for linting, tests with the race detector, vulnerability checks and secret scanning.
@@ -27,3 +29,6 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 - `cos stack up|down|status|password`: runs the stack with only Docker installed, from the compose files, rules and dashboards the binary carries.
 - Loki has a healthcheck, so starting the stack waits until Loki is ready.
 - `cos doctor`: checks the settings, the status line, Docker and its credential helper, each service, whether telemetry and plan readings arrive, and clock skew between this machine and Prometheus, with a fix for each problem.
+
+[Unreleased]: https://github.com/syedshariq-a/claude-observability-stack/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/syedshariq-a/claude-observability-stack/releases/tag/v0.1.0
