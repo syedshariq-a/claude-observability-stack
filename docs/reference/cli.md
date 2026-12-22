@@ -4,11 +4,25 @@
 
 | Command | Does |
 | --- | --- |
+| [`cos stack`](#cos-stack) | Starts, stops or shows the stack in Docker |
 | [`cos setup`](#cos-setup) | Points Claude Code's telemetry at the stack and makes `cos` its status line |
 | [`cos doctor`](#cos-doctor) | Checks the setup, the stack and the data, and says how to fix problems |
 | [`cos statusline`](statusline.md) | The status line command Claude Code runs |
 | `cos demo` | Sends demonstration telemetry to the stack |
 | `cos version` | Prints the version |
+
+## cos stack
+
+Runs the [stack](stack.md) with Docker Compose. Only Docker is needed: the stack's compose files, rules and dashboards are inside the `cos` binary.
+
+| Command | Does |
+| --- | --- |
+| `cos stack up` | Writes the stack's files to `~/.local/share/claude-observability-stack` (or `$XDG_DATA_HOME/claude-observability-stack`, or `--dir`) and starts the stack, building its images. It returns once every service is ready. The first start takes a few minutes. |
+| `cos stack down` | Stops the stack. The data stays in Docker volumes. |
+| `cos stack status` | Shows the containers. |
+| `cos stack password` | Prints Grafana's `admin` password, generated at first start. |
+
+`cos stack up` replaces its own folders in that directory each time, so an upgraded `cos` brings its own configuration. It refuses to write into a directory that is not empty and was not made by `cos`.
 
 ## cos setup
 

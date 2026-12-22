@@ -5,7 +5,7 @@ Grafana loads four dashboards into its **Claude Code** folder at start. They are
 Open Grafana at <http://127.0.0.1:3000> and sign in as `admin` with the password the stack generated at first start:
 
 ```bash
-docker compose -f deploy/compose/compose.yaml exec grafana cat /var/lib/grafana/cos-admin-password
+cos stack password
 ```
 
 ## Plan budget

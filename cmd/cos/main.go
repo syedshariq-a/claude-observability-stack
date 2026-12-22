@@ -27,6 +27,7 @@ type command struct {
 func commands() []command {
 	return []command{
 		{"setup", "Point Claude Code's telemetry at the stack and make cos its status line", runSetup},
+		{"stack", "Start, stop or inspect the stack in Docker: up, down, status, password", runStack},
 		{"doctor", "Check the setup, the stack and the data, and say how to fix problems", runDoctor},
 		{"statusline", "Status line command: show plan usage and send it to the stack", runStatusline},
 		{"demo", "Send demonstration telemetry to the local stack", runDemo},
