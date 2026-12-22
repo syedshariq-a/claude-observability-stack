@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
 )
 
 // Options says what Plan changes.
@@ -73,6 +75,10 @@ func Plan(settings []byte, opts Options) (Result, error) {
 	// Delta is Claude Code's default; setting it means a change of default
 	// cannot silently break the totals (docs/adr/0003).
 	setEnv("OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE", "delta")
+	// cos statusline reads its own variable; Claude Code passes its env on.
+	if opts.Endpoint != otlpsend.DefaultEndpoint || envString("COS_OTLP_ENDPOINT") != "" {
+		setEnv("COS_OTLP_ENDPOINT", opts.Endpoint)
+	}
 	if opts.LogPrompts {
 		setEnv("OTEL_LOG_USER_PROMPTS", "1")
 	}

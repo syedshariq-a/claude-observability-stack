@@ -39,13 +39,14 @@ It sets these variables in the file's `env` block, and changes nothing else in i
 | `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER` | `otlp`, added to any exporters already listed |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://127.0.0.1:4318`, or `--endpoint` |
+| `COS_OTLP_ENDPOINT` | The same, only when `--endpoint` is not the default, for `cos statusline` |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `delta`, Claude Code's default, set so a change of default cannot break the totals ([ADR 0003](../adr/0003-keep-delta-temporality.md)) |
 
 It sets `statusLine` to run `cos statusline`. If you already have a status line, `cos` runs your command too and shows its output after its own (`--wrap`), and keeps the setting's other fields such as `padding`. Running `cos setup` again changes nothing.
 
 Prompt text stays redacted. `--log-prompts` also sets `OTEL_LOG_USER_PROMPTS=1`, which stores every prompt you write in Loki on your machine.
 
-Settings in other files, such as a project's `.claude/settings.json` or managed settings, can override the user settings. `cos doctor` reports what the running environment ends up with.
+It edits the user settings because Claude Code takes telemetry variables only from there, not from a project's `.claude/settings.json`. Managed settings can still override them; `cos doctor` checks the user settings and the environment it runs in.
 
 ## cos doctor
 

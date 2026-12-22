@@ -176,3 +176,17 @@ func TestDiff(t *testing.T) {
 		t.Error("equal files must give an empty diff")
 	}
 }
+
+func TestOtherEndpointReachesTheStatusLine(t *testing.T) {
+	o := opts
+	o.Endpoint = "http://collector.internal:4318"
+	env := decode(t, plan(t, "", o).Settings)["env"].(map[string]any)
+	if env["OTEL_EXPORTER_OTLP_ENDPOINT"] != o.Endpoint || env["COS_OTLP_ENDPOINT"] != o.Endpoint {
+		t.Errorf("env = %v", env)
+	}
+	// Back to the default: the old value must not linger.
+	back := plan(t, string(plan(t, "", o).Settings), opts)
+	if env := decode(t, back.Settings)["env"].(map[string]any); env["COS_OTLP_ENDPOINT"] != opts.Endpoint {
+		t.Errorf("env = %v", env)
+	}
+}
