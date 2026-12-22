@@ -2,6 +2,8 @@
 
 Grafana loads four dashboards into its **Claude Code** folder at start. They are written in Go with the [Grafana Foundation SDK](https://github.com/grafana/grafana-foundation-sdk) in `internal/dashboards`, and `just generate` writes them to `deploy/dashboards` as JSON. Change the Go code, not the JSON: CI fails if the two differ.
 
+The screenshots show made-up data from `cos demo --live`.
+
 Open Grafana at <http://127.0.0.1:3000> and sign in as `admin` with the password the stack generated at first start:
 
 ```bash
@@ -11,6 +13,8 @@ cos stack password
 ## Plan budget
 
 The 5-hour and weekly plan windows as error budgets ([concept](../concepts/plan-error-budget.md)).
+
+![Plan budget dashboard](../images/plan-budget.png)
 
 | Panel | Shows |
 | --- | --- |
@@ -27,13 +31,19 @@ The panels under **Now** need a status line reading from the last five minutes, 
 
 ## Usage
 
+![Usage dashboard](../images/usage.png)
+
 Tokens by type, estimated cost by model, the share of input read from the prompt cache, the number of API requests, API request duration (median and 95th percentile) and time to first token, from Claude Code's metrics and `api_request` events.
 
 ## Sessions and tools
 
+![Sessions and tools dashboard](../images/sessions-and-tools.png)
+
 Sessions, prompts, active time, tool calls by tool, the share of tool calls that succeeded, tool duration, and accepted or rejected file edits.
 
 ## Value
+
+![Value dashboard](../images/value.png)
 
 Lines of code added and removed, commits, and the estimated cost per commit, per line changed and per hour of active use.
 
