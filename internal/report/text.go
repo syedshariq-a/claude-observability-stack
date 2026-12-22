@@ -84,7 +84,12 @@ func pace(win Window, now time.Time, loc *time.Location) string {
 	case win.AllUsed:
 		return "all used"
 	case win.RunsOutAt != nil:
-		return fmt.Sprintf("burn %s, runs out in %s (%s)", burns(win), statusline.Duration(win.RunsOutAt.Sub(now)), win.RunsOutAt.In(loc).Format("15:04"))
+		at := win.RunsOutAt.In(loc)
+		layout := "15:04"
+		if !sameDay(at, now) {
+			layout = "Mon 15:04"
+		}
+		return fmt.Sprintf("burn %s, runs out in %s (%s)", burns(win), statusline.Duration(win.RunsOutAt.Sub(now)), at.Format(layout))
 	case win.BurnShort != nil || win.BurnLong != nil:
 		return fmt.Sprintf("burn %s, lasts until the reset", burns(win))
 	default:

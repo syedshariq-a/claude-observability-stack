@@ -9,7 +9,7 @@
 | [`cos doctor`](#cos-doctor) | Checks the setup, the stack and the data, and says how to fix problems |
 | [`cos report`](#cos-report) | Summarizes today's and this week's usage and the plan windows |
 | [`cos statusline`](statusline.md) | The status line command Claude Code runs |
-| `cos demo` | Sends demonstration telemetry to the stack |
+| [`cos demo`](#cos-demo) | Sends made-up telemetry to the stack, so the dashboards have something to show |
 | `cos version` | Prints the version |
 
 ## cos stack
@@ -82,7 +82,7 @@ This week (since Mon 21 Dec)
 
 Plan
   5-hour  42% used  resets in 2h10m  burn 3.60 short, 1.25 long, runs out in 36m (15:40)
-  Weekly  20% used  resets in 4d3h   burn 0.90 short, lasts until the reset
+  Weekly  20% used  resets in 4d3h   burn 0.90 short, runs out in 1d11h (Thu 02:04)
   Firing: PlanBudgetFastBurn (5h)
 ```
 
@@ -92,3 +92,16 @@ Plan
 - **Plan** comes from the same recording rules as the alerts and the plan dashboard ([concept](../concepts/plan-error-budget.md)): use, time to reset, the short and long burn ratios, and when the window runs out at the recent pace if that is before the reset. It lists the firing plan alerts, less those Alertmanager hides.
 
 The output is checked by golden tests in `internal/report/testdata`.
+
+## cos demo
+
+Sends made-up Claude Code telemetry to the stack: four sessions over the last 1 hour 55 minutes, with prompts, API requests on three models, tool calls, edits, commits and the plan readings the status line would send. Metric names, labels and event fields match what Claude Code sends ([telemetry](telemetry.md)). The same `--seed` gives the same data, which is how the screenshots in this repository were made.
+
+| Flag | Does |
+| --- | --- |
+| `--duration` | How far back the history starts. At most 1h55m, because Prometheus refuses samples more than 2 hours older than its newest. |
+| `--live` | After the history, keeps sending as an active session would: a minute of activity each minute and a plan reading every 15 seconds, until Ctrl-C. Plan readings count for 5 minutes, so the plan panels and alerts need this to stay current. |
+| `--seed` | Picks the made-up data. |
+| `--replay` | Sends the recorded Claude Code sessions in `testdata/recorded` instead, moved to the present. |
+
+The data looks real and stays for the retention period, so use a stack you keep for demonstrations, or delete the volumes afterwards. Costs use made-up prices.

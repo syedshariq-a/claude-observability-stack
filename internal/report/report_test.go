@@ -116,7 +116,7 @@ func TestGolden(t *testing.T) {
 				kv{"cos:plan_reading_age:seconds", prom.Vector{s(12, "window", "5h"), s(12, "window", "7d")}},
 				kv{`cos:plan_burn_ratio:15m{window="5h"} or cos:plan_burn_ratio:4h{window="7d"}`, prom.Vector{s(3.6, "window", "5h"), s(0.9, "window", "7d")}},
 				kv{`cos:plan_burn_ratio:1h{window="5h"} or cos:plan_burn_ratio:24h{window="7d"}`, prom.Vector{s(1.25, "window", "5h")}},
-				kv{"cos:plan_exhaustion:timestamp_seconds", prom.Vector{s(at(tuesday, 36*time.Minute), "window", "5h")}},
+				kv{"cos:plan_exhaustion:timestamp_seconds", prom.Vector{s(at(tuesday, 36*time.Minute), "window", "5h"), s(at(tuesday, 35*time.Hour), "window", "7d")}},
 				kv{firingPlanAlerts, prom.Vector{s(1, "alertname", "PlanBudgetFastBurn", "window", "5h")}},
 			),
 		},

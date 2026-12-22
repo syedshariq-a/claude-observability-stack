@@ -16,5 +16,5 @@ This week (since Mon 21 Dec)
 
 Plan
   5-hour  42% used  resets in 2h10m  burn 3.60 short, 1.25 long, runs out in 36m (15:40)
-  Weekly  20% used  resets in 4d3h   burn 0.90 short, lasts until the reset
+  Weekly  20% used  resets in 4d3h   burn 0.90 short, runs out in 1d11h (Thu 02:04)
   Firing: PlanBudgetFastBurn (5h)
