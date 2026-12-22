@@ -64,6 +64,10 @@ func runSetup(_ context.Context, args []string, stdout, stderr io.Writer) error 
 
 // writeSettings backs up the old file, if there is one, and replaces it.
 func writeSettings(path string, old, settings []byte) (backup string, err error) {
+	// Write through a symlink, as dotfile managers use, not over it.
+	if real, err := filepath.EvalSymlinks(path); err == nil {
+		path = real
+	}
 	mode := fs.FileMode(0o600)
 	if info, err := os.Stat(path); err == nil {
 		mode = info.Mode().Perm()

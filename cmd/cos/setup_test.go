@@ -113,3 +113,27 @@ func TestSetupDefaultPathFollowsClaudeConfigDir(t *testing.T) {
 		t.Errorf("path = %s", got)
 	}
 }
+
+func TestSetupWritesThroughASymlink(t *testing.T) {
+	dir := t.TempDir()
+	real := filepath.Join(dir, "dotfiles", "settings.json")
+	if err := os.MkdirAll(filepath.Dir(real), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(real, []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "settings.json")
+	if err := os.Symlink(real, link); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errOut := runCos(t, "setup", "--settings", link, "--command", "cos", "--apply"); code != 0 {
+		t.Fatal(errOut)
+	}
+	if info, err := os.Lstat(link); err != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Fatal("the symlink was replaced")
+	}
+	if data, _ := os.ReadFile(real); !strings.Contains(string(data), "cos statusline") {
+		t.Errorf("the target was not written: %s", data)
+	}
+}

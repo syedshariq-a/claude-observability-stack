@@ -124,11 +124,14 @@ func TestWrappedCommandSurvivesTheShell(t *testing.T) {
 }
 
 func TestPlanTwiceChangesNothing(t *testing.T) {
-	for _, in := range []string{"", existing} {
-		first := plan(t, in, opts)
-		second := plan(t, string(first.Settings), opts)
-		if second.Changed() || string(second.Settings) != string(first.Settings) {
-			t.Errorf("second run changed %q", second.Changes)
+	spaced := Options{Endpoint: opts.Endpoint, Command: `'/Users/a b/bin/cos'`}
+	for _, o := range []Options{opts, spaced} {
+		for _, in := range []string{"", existing} {
+			first := plan(t, in, o)
+			second := plan(t, string(first.Settings), o)
+			if second.Changed() || string(second.Settings) != string(first.Settings) {
+				t.Errorf("second run changed %q", second.Changes)
+			}
 		}
 	}
 }
@@ -137,7 +140,12 @@ func TestLogPromptsOnlyWhenAsked(t *testing.T) {
 	o := opts
 	o.LogPrompts = true
 	env := decode(t, plan(t, "", o).Settings)["env"].(map[string]any)
-	if env["OTEL_LOG_USER_PROMPTS"] != "1" {
+	if env["OTEL_LOG_USER_PROMPTS"] != "1" || env["OTEL_LOG_ASSISTANT_RESPONSES"] != "0" {
+		t.Errorf("env = %v", env)
+	}
+	// A response setting already chosen is kept.
+	env = decode(t, plan(t, `{"env": {"OTEL_LOG_ASSISTANT_RESPONSES": "1"}}`, o).Settings)["env"].(map[string]any)
+	if env["OTEL_LOG_ASSISTANT_RESPONSES"] != "1" {
 		t.Errorf("env = %v", env)
 	}
 }
@@ -151,7 +159,10 @@ func TestPlanRejectsBadSettings(t *testing.T) {
 }
 
 func TestIsCos(t *testing.T) {
-	yes := []string{"cos statusline", "/opt/homebrew/bin/cos statusline --wrap 'x'", "~/go/bin/cos statusline"}
+	yes := []string{
+		"cos statusline", "/opt/homebrew/bin/cos statusline --wrap 'x'", "~/go/bin/cos statusline",
+		`'/Users/a b/bin/cos' statusline`, `"/Users/a b/bin/cos" statusline --wrap 'x'`,
+	}
 	no := []string{"", "cos", "echo cos statusline-ish", "costly statusline", "~/.claude/line.sh"}
 	for _, c := range yes {
 		if !IsCos(c) {

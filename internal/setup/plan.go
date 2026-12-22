@@ -75,12 +75,18 @@ func Plan(settings []byte, opts Options) (Result, error) {
 	// Delta is Claude Code's default; setting it means a change of default
 	// cannot silently break the totals (docs/adr/0003).
 	setEnv("OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE", "delta")
-	// cos statusline reads its own variable; Claude Code passes its env on.
+	// cos statusline reads its own variable. Claude Code sets env for the
+	// processes it starts, the status line command among them.
 	if opts.Endpoint != otlpsend.DefaultEndpoint || envString("COS_OTLP_ENDPOINT") != "" {
 		setEnv("COS_OTLP_ENDPOINT", opts.Endpoint)
 	}
 	if opts.LogPrompts {
 		setEnv("OTEL_LOG_USER_PROMPTS", "1")
+		// Response text follows the prompt setting unless set on its own.
+		// --log-prompts means prompts only.
+		if envString("OTEL_LOG_ASSISTANT_RESPONSES") == "" {
+			setEnv("OTEL_LOG_ASSISTANT_RESPONSES", "0")
+		}
 	}
 	if len(changes) > 0 {
 		data, err := env.marshal()
@@ -163,8 +169,10 @@ func statusLine(root *object, command string) (json.RawMessage, string, error) {
 func IsCos(command string) bool {
 	fields := strings.Fields(command)
 	for i := 0; i+1 < len(fields); i++ {
-		name := fields[i][strings.LastIndex(fields[i], "/")+1:]
-		if name == "cos" && fields[i+1] == "statusline" {
+		// A path with spaces is quoted, and splits across fields.
+		f := strings.Trim(fields[i], `'"`)
+		name := f[strings.LastIndex(f, "/")+1:]
+		if name == "cos" && strings.Trim(fields[i+1], `'"`) == "statusline" {
 			return true
 		}
 	}
