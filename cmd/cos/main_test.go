@@ -51,10 +51,31 @@ func TestDemoSendsEveryRecording(t *testing.T) {
 	}))
 	defer srv.Close()
 	var stdout, stderr bytes.Buffer
-	if code := run(context.Background(), []string{"demo", "--endpoint", srv.URL}, &stdout, &stderr); code != 0 {
+	if code := run(context.Background(), []string{"demo", "--replay", "--endpoint", srv.URL}, &stdout, &stderr); code != 0 {
 		t.Fatalf("exit %d: %s", code, stderr.String())
 	}
 	if !strings.Contains(stdout.String(), "sent interactive") || posts.Load() < 4 {
 		t.Errorf("stdout %q, %d posts", stdout.String(), posts.Load())
+	}
+}
+
+func TestDemoSendsSyntheticHistory(t *testing.T) {
+	var posts atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body)
+		posts.Add(1)
+	}))
+	defer srv.Close()
+	var stdout, stderr bytes.Buffer
+	if code := run(context.Background(), []string{"demo", "--endpoint", srv.URL, "--duration", "30m"}, &stdout, &stderr); code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "Sent 30m0s of made-up history") || posts.Load() < 30 {
+		t.Errorf("stdout %q, %d posts", stdout.String(), posts.Load())
+	}
+	for _, d := range []string{"0s", "3h"} {
+		if code := run(context.Background(), []string{"demo", "--endpoint", srv.URL, "--duration", d}, &stdout, &stderr); code != 2 {
+			t.Errorf("--duration %s: exit %d", d, code)
+		}
 	}
 }
