@@ -143,11 +143,13 @@ func TestSettingsProblems(t *testing.T) {
 			"CLAUDE_CODE_ENABLE_TELEMETRY": "1", "OTEL_METRICS_EXPORTER": "otlp", "OTEL_LOGS_EXPORTER": "console,otlp",
 			"OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:4318",
 		}, OK, "telemetry on"},
-		"cumulative": {strings.Replace(goodSettings, `"delta"`, `"cumulative"`, 1), nil, Fail, "temporality"},
-		"grpc":       {strings.Replace(goodSettings, `"http/protobuf"`, `"grpc"`, 1), nil, Fail, "OTLP/HTTP"},
-		"elsewhere":  {strings.Replace(goodSettings, "127.0.0.1:4318", "collector:4318", 1), nil, Fail, "collector:4318"},
-		"prompts on": {strings.Replace(goodSettings, `"env": {`, `"env": {"OTEL_LOG_USER_PROMPTS": "1",`, 1), nil, OK, "prompt text is recorded"},
-		"broken":     {`{"env": `, nil, Fail, "settings.json"},
+		"cumulative":   {strings.Replace(goodSettings, `"delta"`, `"cumulative"`, 1), nil, Fail, "temporality"},
+		"grpc":         {strings.Replace(goodSettings, `"http/protobuf"`, `"grpc"`, 1), nil, Fail, "OTLP/HTTP"},
+		"elsewhere":    {strings.Replace(goodSettings, "127.0.0.1:4318", "collector:4318", 1), nil, Fail, "collector:4318"},
+		"prompts on":   {strings.Replace(goodSettings, `"env": {`, `"env": {"OTEL_LOG_USER_PROMPTS": "1",`, 1), nil, OK, "recorded: prompt text (OTEL_LOG_USER_PROMPTS), response text"},
+		"prompts only": {strings.Replace(goodSettings, `"env": {`, `"env": {"OTEL_LOG_USER_PROMPTS": "1", "OTEL_LOG_ASSISTANT_RESPONSES": "0",`, 1), nil, OK, "recorded: prompt text (OTEL_LOG_USER_PROMPTS)\x00"},
+		"tool details": {strings.Replace(goodSettings, `"env": {`, `"env": {"OTEL_LOG_TOOL_DETAILS": "1",`, 1), nil, OK, "recorded: tool details"},
+		"broken":       {`{"env": `, nil, Fail, "settings.json"},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -159,7 +161,8 @@ func TestSettingsProblems(t *testing.T) {
 			}
 			c.Getenv = func(k string) string { return tc.env[k] }
 			got := settingsChecks(c.Defaults())[0]
-			if got.Status != tc.want || !strings.Contains(got.Detail, tc.detail) {
+			// A trailing NUL in the expectation means the detail ends there.
+			if got.Status != tc.want || !strings.Contains(got.Detail+"\x00", tc.detail) {
 				t.Errorf("got %s %q, want %s containing %q", got.Status, got.Detail, tc.want, tc.detail)
 			}
 		})

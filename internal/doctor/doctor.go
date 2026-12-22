@@ -183,8 +183,8 @@ func settingsChecks(c Config) []Check {
 		tel.Status, tel.Detail = Fail, strings.Join(problems, "; ")
 	} else {
 		tel.Detail, tel.Fix = "telemetry on, sending to "+c.Endpoint, ""
-		if get("OTEL_LOG_USER_PROMPTS") == "1" {
-			tel.Detail += "; prompt text is recorded (OTEL_LOG_USER_PROMPTS=1)"
+		if kept := recordedContent(get); len(kept) > 0 {
+			tel.Detail += "; recorded: " + strings.Join(kept, ", ")
 		}
 	}
 
@@ -194,6 +194,23 @@ func settingsChecks(c Config) []Check {
 		line.Detail = "the status line does not run cos statusline, so there are no plan readings"
 	}
 	return []Check{tel, line}
+}
+
+// recordedContent lists the content Claude Code's settings let into events.
+// Response text follows the prompt setting unless set on its own.
+func recordedContent(get func(string) string) []string {
+	var kept []string
+	prompts := get("OTEL_LOG_USER_PROMPTS") == "1"
+	if prompts {
+		kept = append(kept, "prompt text (OTEL_LOG_USER_PROMPTS)")
+	}
+	if r := get("OTEL_LOG_ASSISTANT_RESPONSES"); r == "1" || (r == "" && prompts) {
+		kept = append(kept, "response text (OTEL_LOG_ASSISTANT_RESPONSES)")
+	}
+	if get("OTEL_LOG_TOOL_DETAILS") == "1" {
+		kept = append(kept, "tool details such as commands and file paths (OTEL_LOG_TOOL_DETAILS)")
+	}
+	return kept
 }
 
 func hasOTLP(v string) bool {
