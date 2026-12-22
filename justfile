@@ -67,7 +67,7 @@ stack-down:
 
 # Run the end-to-end tests against a running stack (`just stack-up` first).
 e2e *args:
-    go test -tags e2e -count=1 {{ args }} ./e2e/...
+    go test -tags e2e -count=1 -timeout 15m {{ args }} ./e2e/...
 
 # Measure how long `cos statusline` takes, with the collector up and down.
 bench-statusline n="200": build

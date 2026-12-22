@@ -1,0 +1,108 @@
+//go:build e2e
+
+package e2e
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math"
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
+	"github.com/syedshariq-a/claude-observability-stack/internal/statusline"
+)
+
+const alertmanagerURL = "http://127.0.0.1:9093"
+
+// TestSprintFiresFastBurnAlert sends a sprint through the collector: 16 minutes
+// of readings backfilled at two points a minute, then live readings every 15
+// seconds. The fast-burn alert must reach Alertmanager, and the status line must
+// show it.
+//
+// It runs first (files sort before stack_test.go and statusline_test.go), so in
+// CI no other readings share the series. The reset time is the same for every
+// run within an hour, so a second local run in that hour sees no reset either;
+// readings with another reset time in the last 15 minutes, from `just
+// bench-statusline` for example, delay the alert until they age out. It takes
+// about three minutes, most of it the alert's `for: 2m`.
+func TestSprintFiresFastBurnAlert(t *testing.T) {
+	now := time.Now()
+	start := now.Add(-16 * time.Minute)
+	reset := now.Truncate(time.Hour).Add(5 * time.Hour)
+	used := func(at time.Time) float64 {
+		return math.Floor(30+2*at.Sub(start).Minutes()) / 100
+	}
+	sendAt := func(at time.Time) {
+		t.Helper()
+		body, err := statusline.Payload([]statusline.Window{{Name: "5h", Used: used(at), ResetsAt: reset}}, at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := otlpsend.Post(context.Background(), httpc, collector, otlpsend.Metrics, body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for at := start; at.Before(now); at = at.Add(30 * time.Second) {
+		sendAt(at)
+	}
+
+	live := time.Now()
+	deadline := live.Add(6 * time.Minute)
+	for {
+		sendAt(time.Now())
+		firing, err := firingPlanAlerts()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if firing["PlanBudgetFastBurn"] {
+			t.Logf("PlanBudgetFastBurn fired after %s of live readings", time.Since(live).Round(time.Second))
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("PlanBudgetFastBurn did not fire within 6 minutes; firing: %v", firing)
+		}
+		time.Sleep(15 * time.Second)
+	}
+
+	input := fmt.Sprintf(`{"model":{"display_name":"Opus"},"rate_limits":{"five_hour":{"used_percentage":%g,"resets_at":%d}}}`,
+		math.Round(used(time.Now())*100), reset.Unix())
+	out := runStatusline(t, buildCos(t), []byte(input), "COS_CACHE_DIR="+t.TempDir(), "COS_TIMEOUT=2s")
+	if !strings.HasPrefix(out, "⚠ PlanBudgetFastBurn |") {
+		t.Errorf("the status line must lead with the firing alert, got %q", out)
+	}
+}
+
+// firingPlanAlerts returns the plan alerts Alertmanager shows: active, and
+// neither silenced nor inhibited.
+func firingPlanAlerts() (map[string]bool, error) {
+	url := alertmanagerURL + `/api/v2/alerts?active=true&silenced=false&inhibited=false&filter=component%3D%22plan-budget%22`
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, http.NoBody)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := httpc.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("alertmanager: %s", resp.Status)
+	}
+	var alerts []struct {
+		Labels map[string]string `json:"labels"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&alerts); err != nil {
+		return nil, err
+	}
+	out := map[string]bool{}
+	for _, a := range alerts {
+		if a.Labels["window"] == "5h" {
+			out[a.Labels["alertname"]] = true
+		}
+	}
+	return out, nil
+}
