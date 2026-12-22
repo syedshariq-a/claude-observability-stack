@@ -1,0 +1,4 @@
+{
+  "synthetic": true,
+  "description": "Hand-written status line inputs for cases the recordings do not cover: an API key user with no rate_limits, one window missing, null values, a fractional percentage, and input that is not JSON."
+}

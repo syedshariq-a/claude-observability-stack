@@ -26,6 +26,7 @@ type command struct {
 
 func commands() []command {
 	return []command{
+		{"statusline", "Status line command: show plan usage and send it to the stack", runStatusline},
 		{"demo", "Send demonstration telemetry to the local stack", runDemo},
 		{"version", "Print the version", func(_ context.Context, _ []string, stdout, _ io.Writer) error {
 			_, err := fmt.Fprintln(stdout, "cos", version)
