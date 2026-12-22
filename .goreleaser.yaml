@@ -1,0 +1,38 @@
+# Release builds of cos. CI runs `goreleaser release --snapshot` on every push;
+# a real release needs the owner's approval.
+version: 2
+
+project_name: claude-observability-stack
+
+builds:
+  - id: cos
+    main: ./cmd/cos
+    binary: cos
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    name_template: "cos_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md, CHANGELOG.md]
+
+checksum:
+  name_template: checksums.txt
+
+# An SPDX SBOM for each archive, made by syft.
+sboms:
+  - artifacts: archive
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot+{{ .ShortCommit }}"
+
+# Release notes come from CHANGELOG.md.
+changelog:
+  disable: true
+
+release:
+  draft: true

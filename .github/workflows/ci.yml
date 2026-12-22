@@ -102,6 +102,26 @@ jobs:
         if: failure()
         run: docker compose -f deploy/compose/compose.yaml logs --no-color --tail 200
 
+  release-dry-run:
+    name: Release dry run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version: "${{ env.GO_VERSION }}", check-latest: true}
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.20.6
+          args: release --snapshot --clean
+      - name: The built binary runs
+        run: |
+          tar -xzf dist/cos_*_linux_amd64.tar.gz -C "$RUNNER_TEMP" cos
+          "$RUNNER_TEMP/cos" version
+
   hygiene:
     name: Secrets, workflows and YAML
     runs-on: ubuntu-24.04
