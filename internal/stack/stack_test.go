@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/syedshariq-a/claude-observability-stack/deploy"
+	"github.com/hellosyed/claude-observability-stack/deploy"
 )
 
 func TestWriteCopiesEveryFile(t *testing.T) {

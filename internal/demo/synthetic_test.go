@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
+	"github.com/hellosyed/claude-observability-stack/internal/otlpsend"
 )
 
 var (

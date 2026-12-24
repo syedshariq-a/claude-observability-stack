@@ -13,7 +13,7 @@ import (
 	"path"
 	"path/filepath"
 
-	"github.com/syedshariq-a/claude-observability-stack/deploy"
+	"github.com/hellosyed/claude-observability-stack/deploy"
 )
 
 // marker names the file that marks a directory as one cos wrote, so cos never

@@ -13,7 +13,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/fixture"
+	"github.com/hellosyed/claude-observability-stack/internal/fixture"
 )
 
 func main() {

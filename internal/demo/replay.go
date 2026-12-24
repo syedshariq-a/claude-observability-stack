@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"time"
 
-	cos "github.com/syedshariq-a/claude-observability-stack"
-	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
+	cos "github.com/hellosyed/claude-observability-stack"
+	"github.com/hellosyed/claude-observability-stack/internal/otlpsend"
 )
 
 const recordedRoot = "testdata/recorded"

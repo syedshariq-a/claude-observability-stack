@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/budget"
+	"github.com/hellosyed/claude-observability-stack/internal/budget"
 )
 
 // alertStale is how old the cached alert state may be before it is not shown.

@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
-	"github.com/syedshariq-a/claude-observability-stack/internal/statusline"
+	"github.com/hellosyed/claude-observability-stack/internal/otlpsend"
+	"github.com/hellosyed/claude-observability-stack/internal/statusline"
 )
 
 // MaxBackfill is how far back synthetic metrics can start: Prometheus accepts

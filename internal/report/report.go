@@ -10,7 +10,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/prom"
+	"github.com/hellosyed/claude-observability-stack/internal/prom"
 )
 
 // Querier runs instant PromQL queries. prom.Client is one.

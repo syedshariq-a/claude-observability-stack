@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
-	"github.com/syedshariq-a/claude-observability-stack/internal/setup"
+	"github.com/hellosyed/claude-observability-stack/internal/otlpsend"
+	"github.com/hellosyed/claude-observability-stack/internal/setup"
 )
 
 // now is replaced in tests.

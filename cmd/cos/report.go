@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/prom"
-	"github.com/syedshariq-a/claude-observability-stack/internal/report"
+	"github.com/hellosyed/claude-observability-stack/internal/prom"
+	"github.com/hellosyed/claude-observability-stack/internal/report"
 )
 
 func runReport(ctx context.Context, args []string, stdout, stderr io.Writer) error {

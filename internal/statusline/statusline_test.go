@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/budget"
-	"github.com/syedshariq-a/claude-observability-stack/internal/fixture"
+	"github.com/hellosyed/claude-observability-stack/internal/budget"
+	"github.com/hellosyed/claude-observability-stack/internal/fixture"
 )
 
 const (

@@ -1,4 +1,4 @@
-module github.com/syedshariq-a/claude-observability-stack
+module github.com/hellosyed/claude-observability-stack
 
 go 1.27.0
 

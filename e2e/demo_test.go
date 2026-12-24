@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/demo"
+	"github.com/hellosyed/claude-observability-stack/internal/demo"
 )
 
 // TestSyntheticDemoTotalsAreExact sends 30 minutes of cos demo's made-up

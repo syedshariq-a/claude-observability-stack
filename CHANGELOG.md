@@ -31,5 +31,5 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 - Dashboards and `cos doctor` count sessions from the Claude desktop app, which report as `claude-code-desktop`.
 - `cos doctor`: checks the settings, the status line, Docker and its credential helper, each service, whether telemetry and plan readings arrive, and clock skew between this machine and Prometheus, with a fix for each problem.
 
-[Unreleased]: https://github.com/syedshariq-a/claude-observability-stack/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/syedshariq-a/claude-observability-stack/releases/tag/v0.1.0
+[Unreleased]: https://github.com/hellosyed/claude-observability-stack/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/hellosyed/claude-observability-stack/releases/tag/v0.1.0

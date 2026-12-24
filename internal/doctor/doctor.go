@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/prom"
-	"github.com/syedshariq-a/claude-observability-stack/internal/setup"
-	"github.com/syedshariq-a/claude-observability-stack/internal/statusline"
+	"github.com/hellosyed/claude-observability-stack/internal/prom"
+	"github.com/hellosyed/claude-observability-stack/internal/setup"
+	"github.com/hellosyed/claude-observability-stack/internal/statusline"
 )
 
 // Status is how a check went.

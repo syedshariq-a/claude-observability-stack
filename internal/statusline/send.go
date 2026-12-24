@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/budget"
-	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
+	"github.com/hellosyed/claude-observability-stack/internal/budget"
+	"github.com/hellosyed/claude-observability-stack/internal/otlpsend"
 )
 
 // ServiceName is the OTLP service.name of everything cos sends. It is the only
@@ -40,7 +40,7 @@ func Payload(ws []Window, now time.Time) ([]byte, error) {
 	}
 	return otlpsend.GaugeRequest(
 		map[string]string{"service.name": ServiceName}, []string{"service.name"},
-		"github.com/syedshariq-a/claude-observability-stack", gauges, []string{"window"})
+		"github.com/hellosyed/claude-observability-stack", gauges, []string{"window"})
 }
 
 func send(ctx context.Context, cfg Config, ws []Window, now time.Time) error {

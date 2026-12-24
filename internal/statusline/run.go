@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
+	"github.com/hellosyed/claude-observability-stack/internal/otlpsend"
 )
 
 // Config controls one status line run. Zero values take the defaults.

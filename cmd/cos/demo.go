@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/demo"
-	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
+	"github.com/hellosyed/claude-observability-stack/internal/demo"
+	"github.com/hellosyed/claude-observability-stack/internal/otlpsend"
 )
 
 func runDemo(ctx context.Context, args []string, stdout, stderr io.Writer) error {

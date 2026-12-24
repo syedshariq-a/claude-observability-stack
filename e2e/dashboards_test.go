@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/demo"
+	"github.com/hellosyed/claude-observability-stack/internal/demo"
 )
 
 const grafanaURL = "http://127.0.0.1:3000"

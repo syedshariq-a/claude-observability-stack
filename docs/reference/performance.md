@@ -18,7 +18,7 @@ The single 678 ms run was most likely macOS checking the freshly built binary on
 
 ### GitHub Actions, `ubuntu-24.04` runner
 
-The CI job runs the same benchmark after the end-to-end tests, with the stack running in Docker on the same runner, and writes the table to the job summary. Recorded from [run 51088133774](https://github.com/syedshariq-a/claude-observability-stack/actions/runs/51088133774) on 2026-12-22, Go 1.27.x:
+The CI job runs the same benchmark after the end-to-end tests, with the stack running in Docker on the same runner, and writes the table to the job summary. Recorded from [run 51088133774](https://github.com/hellosyed/claude-observability-stack/actions/runs/51088133774) on 2026-12-22, Go 1.27.x:
 
 | Case | Runs | p50 | p95 | max |
 | --- | --- | --- | --- | --- |

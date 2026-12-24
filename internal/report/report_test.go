@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/dashboards"
-	"github.com/syedshariq-a/claude-observability-stack/internal/prom"
+	"github.com/hellosyed/claude-observability-stack/internal/dashboards"
+	"github.com/hellosyed/claude-observability-stack/internal/prom"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files")

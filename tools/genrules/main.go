@@ -20,7 +20,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/budget"
+	"github.com/hellosyed/claude-observability-stack/internal/budget"
 )
 
 const (

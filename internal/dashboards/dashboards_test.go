@@ -9,7 +9,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/syedshariq-a/claude-observability-stack/deploy"
+	"github.com/hellosyed/claude-observability-stack/deploy"
 )
 
 type query struct {

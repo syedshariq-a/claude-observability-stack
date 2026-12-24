@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/dashboards"
+	"github.com/hellosyed/claude-observability-stack/internal/dashboards"
 )
 
 const dir = "deploy/dashboards"

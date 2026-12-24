@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/stack"
+	"github.com/hellosyed/claude-observability-stack/internal/stack"
 )
 
 // runCommand is replaced in tests.

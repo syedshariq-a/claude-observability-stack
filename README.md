@@ -19,7 +19,7 @@ Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are Ant
 You need Docker with Compose, and Claude Code. The plan budgets need a Pro, Max or Ultra plan; everything else works with any account.
 
 ```bash
-go install github.com/syedshariq-a/claude-observability-stack/cmd/cos@latest
+go install github.com/hellosyed/claude-observability-stack/cmd/cos@latest
 cos stack up
 cos setup
 cos setup --apply

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/syedshariq-a/claude-observability-stack/internal/doctor"
-	"github.com/syedshariq-a/claude-observability-stack/internal/otlpsend"
+	"github.com/hellosyed/claude-observability-stack/internal/doctor"
+	"github.com/hellosyed/claude-observability-stack/internal/otlpsend"
 )
 
 // errChecksFailed makes cos exit 1 without printing anything more.
