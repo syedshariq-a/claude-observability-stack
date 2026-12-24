@@ -4,6 +4,12 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
+### Changed
+
+- The module path is now `github.com/hellosyed/claude-observability-stack`. Version 0.1.0 can only be installed under the old one.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
@@ -31,5 +37,6 @@ Notable changes are listed here, in the style of [Keep a Changelog](https://keep
 - Dashboards and `cos doctor` count sessions from the Claude desktop app, which report as `claude-code-desktop`.
 - `cos doctor`: checks the settings, the status line, Docker and its credential helper, each service, whether telemetry and plan readings arrive, and clock skew between this machine and Prometheus, with a fix for each problem.
 
-[Unreleased]: https://github.com/hellosyed/claude-observability-stack/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/hellosyed/claude-observability-stack/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/hellosyed/claude-observability-stack/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/hellosyed/claude-observability-stack/releases/tag/v0.1.0
